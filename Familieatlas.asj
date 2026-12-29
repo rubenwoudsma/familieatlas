@@ -1,0 +1,62 @@
+_METAPRIVATE("priv", "2")
+_FUNCBEGI(ATLASRELATIE)_RELATYPE("Huwelijk;Geregistreerd partnerschap;Samenwonen;Relatie;Geen partnerrelatie;Relatievorm onbekend")[::]_FUNCEND
+_FUNCBEGI(ATLASNAAM)_NAMEFIRS _NAMEPREF _SURN[::]_FUNCEND
+Familieatlas: personen selecteren.
+_SETDEF(AtlasPersonen)
+_SETFILL(AtlasPersonen, _FAMIFILE)
+_SETSORT(AtlasPersonen, _SURN, _NAMEFIRS)
+_SETAMOU(AtlasPersonen) personen geselecteerd. Vormgeving en navigatie kopieren.
+_FILECOPY("atlas.css","atlas.css")
+_FILECOPY("atlas.js","atlas.js")
+Het namenregister en de familiegegevens worden geschreven.
+_PROGRESS([:_SETAMOU(AtlasPersonen)|[&1&]:])
+_FILEMODE("html", "overwrite")
+_FILENAME("Familieatlas.html")
+_WRITBEGI
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Familieatlas</title><link rel="stylesheet" href="atlas.css"></head>
+<body><header><strong>Familieatlas</strong><a href="#register">Namenregister</a></header>
+<main id="atlas"></main><div id="bibliotheek"><h1 id="register">Namenregister</h1><ul>_SETBEGI(AtlasPersonen)<li><a class="" href="#p[:_CODEINTE:]">ATLASNAAM</a></li>_SETEND</ul>_SETBEGI(AtlasPersonen)
+<div class="record" id="p[:_CODEINTE:]"><h2 class="name">ATLASNAAM</h2><span class="surname">_SURN</span>
+_PREFPHOT?_BEGI
+_PHOTBEGI
+_PHOT?_BEGI
+<a class="media-ref" href="_PHOT">_PHOTTITL?_BEGI _PHOTTITL _ELSE Afbeelding _END</a>
+_PREFPHOT(";1;")?_BEGI _BRK _END
+_END
+_PHOTEND
+_END
+[&[?_PREFNOTEPERS?]_NOTE&]?_BEGI <div class="personal-note">_NOTE</div> _END
+[?_BIRTDATE _BIRTPLAC [&[?_PREFSOUR?]_BIRTSOUR&] [&[?_PREFNOTEBIRT?]_BIRTNOTE&]?]?_BEGI <div class="entry birth"><span class="date">_BIRTDATE</span><h3>Geboorte</h3><span class="place">_BIRTPLAC</span>[&[?_PREFSOUR?]_BIRTSOUR&]?_BEGI <div class="source">_BIRTSOUR</div> _END[&[?_PREFNOTEBIRT?]_BIRTNOTE&]?_BEGI <div class="note">_BIRTNOTE</div> _END</div> _END
+[?_BAPTDATE _BAPTPLAC [&[?_PREFSOUR?]_BAPTSOUR&]?]?_BEGI <div class="entry "><span class="date">_BAPTDATE</span><h3>Doop</h3><span class="place">_BAPTPLAC</span>[&[?_PREFSOUR?]_BAPTSOUR&]?_BEGI <div class="source">_BAPTSOUR</div> _END</div> _END
+[?_BIRRDATE [&[?_PREFSOUR?]_BIRRSOUR&]?]?_BEGI <div class="entry "><span class="date">_BIRRDATE</span><h3>Geboorteaangifte</h3><span class="place"></span>[&[?_PREFSOUR?]_BIRRSOUR&]?_BEGI <div class="source">_BIRRSOUR</div> _END</div> _END
+[?_DEARDATE [&[?_PREFSOUR?]_DEARSOUR&]?]?_BEGI <div class="entry "><span class="date">_DEARDATE</span><h3>Overlijdensaangifte</h3><span class="place"></span>[&[?_PREFSOUR?]_DEARSOUR&]?_BEGI <div class="source">_DEARSOUR</div> _END</div> _END
+[?_BURIDATE _BURIPLAC [&[?_PREFSOUR?]_BURISOUR&]?]?_BEGI <div class="entry "><span class="date">_BURIDATE</span><h3>Lijkbezorging</h3><span class="place">_BURIPLAC</span>[&[?_PREFSOUR?]_BURISOUR&]?_BEGI <div class="source">_BURISOUR</div> _END</div> _END
+[?_DEATDATE _DEATPLAC [&[?_PREFSOUR?]_DEATSOUR&] [&[?_PREFNOTEDEAT?]_DEATNOTE&]?]?_BEGI <div class="entry death"><span class="date">_DEATDATE</span><h3>Overlijden</h3><span class="place">_DEATPLAC</span>[&[?_PREFSOUR?]_DEATSOUR&]?_BEGI <div class="source">_DEATSOUR</div> _END[&[?_PREFNOTEDEAT?]_DEATNOTE&]?_BEGI <div class="note">_DEATNOTE</div> _END</div> _END
+_RELABEGI _SETORDE(AtlasPersonen)?_BEGI <div class="entry " data-peer="p[:_CODEINTE:]"><span class="date">_RELASTAR</span><h3>ATLASRELATIE met ATLASNAAM</h3><span class="place">_RELAPLAC</span>[&[?_PREFSOUR?]_RELASOUR&]?_BEGI <div class="source">_RELASOUR</div> _END[&[?_PREFNOTERELA?]_RELANOTE&]?_BEGI <div class="note">_RELANOTE</div> _END</div>
+[?_MARLDATE _MARLPLAC [&[?_PREFSOUR?]_MARLSOUR&]?]?_BEGI <div class="entry " data-peer="p[:_CODEINTE:]"><span class="date">_MARLDATE</span><h3>Ondertrouw met ATLASNAAM</h3><span class="place">_MARLPLAC</span>[&[?_PREFSOUR?]_MARLSOUR&]?_BEGI <div class="source">_MARLSOUR</div> _END</div> _END
+[?_MARCDATE _MARCPLAC [&[?_PREFSOUR?]_MARCSOUR&]?]?_BEGI <div class="entry " data-peer="p[:_CODEINTE:]"><span class="date">_MARCDATE</span><h3>Kerkelijk huwelijk met ATLASNAAM</h3><span class="place">_MARCPLAC</span>[&[?_PREFSOUR?]_MARCSOUR&]?_BEGI <div class="source">_MARCSOUR</div> _END</div> _END
+_DIV?_BEGI <div class="entry" data-geography="1" data-peer="p[:_CODEINTE:]"><span class="date">_DIVDATE</span><h3>Einde relatie met ATLASNAAM</h3><span class="place">_DIVPLAC</span>[&[?_PREFSOUR?]_DIVSOUR&]?_BEGI <div class="source">_DIVSOUR</div> _END</div> _END _END _RELAEND
+_PREFFACTOCCU?_BEGI _FACTBEGI(_OCCU) <div class="entry "><span class="date">_FACTSTAR _FACTSTOP?_BEGI t/m _FACTSTOP _END</span><h3>Beroep</h3><span class="place">_FACTOCCU</span>[&[?_PREFSOUR?]_FACTSOUR&]?_BEGI <div class="source">_FACTSOUR</div> _END _FACTNOTE?_BEGI <div class="note">_FACTNOTE</div> _END</div> _FACTEND _END
+_PREFFACTRELI?_BEGI _FACTBEGI(_RELI) <div class="entry "><span class="date">_FACTSTAR _FACTSTOP?_BEGI t/m _FACTSTOP _END</span><h3>Religie</h3><span class="place">_FACTRELI</span>[&[?_PREFSOUR?]_FACTSOUR&]?_BEGI <div class="source">_FACTSOUR</div> _END _FACTNOTE?_BEGI <div class="note">_FACTNOTE</div> _END</div> _FACTEND _END
+_PREFFACTTITL?_BEGI _FACTBEGI(_TITL) <div class="entry "><span class="date">_FACTSTAR _FACTSTOP?_BEGI t/m _FACTSTOP _END</span><h3>Titel</h3><span class="place">_FACTTITL</span>[&[?_PREFSOUR?]_FACTSOUR&]?_BEGI <div class="source">_FACTSOUR</div> _END _FACTNOTE?_BEGI <div class="note">_FACTNOTE</div> _END</div> _FACTEND _END
+_PREFFACTPROM?_BEGI _FACTBEGI(_PROM) <div class="entry "><span class="date">_FACTSTAR _FACTSTOP?_BEGI t/m _FACTSTOP _END</span><h3>Onderscheiding</h3><span class="place">_FACTPROM</span>[&[?_PREFSOUR?]_FACTSOUR&]?_BEGI <div class="source">_FACTSOUR</div> _END _FACTNOTE?_BEGI <div class="note">_FACTNOTE</div> _END</div> _FACTEND _END
+_PREFFACTPRED?_BEGI _FACTBEGI(_PRED) <div class="entry "><span class="date">_FACTSTAR _FACTSTOP?_BEGI t/m _FACTSTOP _END</span><h3>Predicaat</h3><span class="place">_FACTPRED</span>[&[?_PREFSOUR?]_FACTSOUR&]?_BEGI <div class="source">_FACTSOUR</div> _END _FACTNOTE?_BEGI <div class="note">_FACTNOTE</div> _END</div> _FACTEND _END
+_PREFFACTESTA?_BEGI _FACTBEGI(_ESTA) <div class="entry "><span class="date">_FACTSTAR _FACTSTOP?_BEGI t/m _FACTSTOP _END</span><h3>Heerlijkheid</h3><span class="place">_FACTESTA</span>[&[?_PREFSOUR?]_FACTSOUR&]?_BEGI <div class="source">_FACTSOUR</div> _END _FACTNOTE?_BEGI <div class="note">_FACTNOTE</div> _END</div> _FACTEND _END
+_PREFFACTMENT?_BEGI _FACTBEGI(_MENT) <div class="entry "><span class="date">_FACTSTAR _FACTSTOP?_BEGI t/m _FACTSTOP _END</span><h3>Vermelding</h3><span class="place">_FACTMENT</span>[&[?_PREFSOUR?]_FACTSOUR&]?_BEGI <div class="source">_FACTSOUR</div> _END _FACTNOTE?_BEGI <div class="note">_FACTNOTE</div> _END</div> _FACTEND _END
+_PREFFACTADDR?_BEGI _FACTBEGI(_ADDR) <div class="entry "><span class="date">_FACTSTAR _FACTSTOP?_BEGI t/m _FACTSTOP _END</span><h3>Woonadres</h3><span class="place">_FACTSTRE _FACTZIP _FACTCITY _FACTCOUN</span>[&[?_PREFSOUR?]_FACTSOUR&]?_BEGI <div class="source">_FACTSOUR</div> _END _FACTNOTE?_BEGI <div class="note">_FACTNOTE</div> _END</div> _FACTEND _END
+_PREFFACTEDUC?_BEGI _FACTBEGI(_EDUC) <div class="entry "><span class="date">_FACTSTAR _FACTSTOP?_BEGI t/m _FACTSTOP _END</span><h3>Opleiding</h3><span class="place">_FACTEDUC</span>[&[?_PREFSOUR?]_FACTSOUR&]?_BEGI <div class="source">_FACTSOUR</div> _END _FACTNOTE?_BEGI <div class="note">_FACTNOTE</div> _END</div> _FACTEND _END
+_PREFFACTSOCF?_BEGI _FACTBEGI(_SOCF) <div class="entry "><span class="date">_FACTSTAR _FACTSTOP?_BEGI t/m _FACTSTOP _END</span><h3>Functie</h3><span class="place">_FACTSOCF</span>[&[?_PREFSOUR?]_FACTSOUR&]?_BEGI <div class="source">_FACTSOUR</div> _END _FACTNOTE?_BEGI <div class="note">_FACTNOTE</div> _END</div> _FACTEND _END
+_PREFFACTMISC?_BEGI _FACTBEGI(_MISC) <div class="entry "><span class="date">_FACTSTAR _FACTSTOP?_BEGI t/m _FACTSTOP _END</span><h3>Overig feit</h3><span class="place">_FACTCAT</span>[&[?_PREFSOUR?]_FACTSOUR&]?_BEGI <div class="source">_FACTSOUR</div> _END _FACTNOTE?_BEGI <div class="note">_FACTNOTE</div> _END</div> _FACTEND _END
+<div class="parents">_FATHBEGI _SETORDE(AtlasPersonen)?_BEGI <a class="father" href="#p[:_CODEINTE:]">ATLASNAAM</a> _END _FATHEND _MOTHBEGI _SETORDE(AtlasPersonen)?_BEGI <a class="mother" href="#p[:_CODEINTE:]">ATLASNAAM</a> _END _MOTHEND</div>
+_RELABEGI _SETORDE(AtlasPersonen)?_BEGI <div class="household" data-relation="ATLASRELATIE"><a class="partner" href="#p[:_CODEINTE:]">ATLASNAAM</a>_CHILBEGI _SETORDE(AtlasPersonen)?_BEGI <a class="child" href="#p[:_CODEINTE:]">ATLASNAAM</a> _END _CHILEND</div> _END _RELAEND
+<div class="all-children">_CHILBEGI _SETORDE(AtlasPersonen)?_BEGI <a class="child" href="#p[:_CODEINTE:]">ATLASNAAM</a> _END _CHILEND</div></div>
+_PROGRESS
+_SETEND</div>
+<footer>Familieatlas 1.0 RC2 &middot; Samengesteld met Aldfaer
+_USERMAIL?_BEGI <div class="publisher">Contact _USERNAME?_BEGI met _USERNAME _END &middot; <a id="beheerder-mail" href="mailto:_USERMAIL">_USERMAIL</a></div> _END
+</footer>
+<script src="atlas.js"></script></body></html>
+_WRITEND
+Familieatlas.html is gereed.

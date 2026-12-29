@@ -1,0 +1,105 @@
+0 HEAD
+1 SOUR Familieatlas
+1 DEST ALDFAER
+1 GEDC
+2 VERS 5.5.1
+2 FORM LINEAGE-LINKED
+1 CHAR UTF-8
+0 @I1@ INDI
+1 NAME Anna /Rietveld/
+1 OBJE
+2 FILE Voorbeeld/beelden/geboorte.jpg
+3 FORM jpeg
+3 TITL Geboorteregister van Anna (fictief)
+1 OBJE
+2 FILE Voorbeeld/beelden/huwelijk.jpg
+3 FORM jpeg
+3 TITL Huwelijksregister van Anna en Martijn (fictief)
+1 NOTE Atlasproef-persoonsnotitie
+1 SEX F
+1 BIRT
+2 DATE 12 MAY 1872
+2 PLAC Birdaard
+2 SOUR Fictief geboorteregister, akte 24
+2 NOTE Atlasproef-geboortenotitie
+1 DEAT
+2 DATE 1948
+2 PLAC Leeuwarden
+2 NOTE Atlasproef-overlijdensnotitie
+1 FAMC @F1@
+1 FAMS @F2@
+1 FAMS @F3@
+0 @I2@ INDI
+1 NAME Sjoerd /Rietveld/
+1 SEX M
+1 BIRT
+2 DATE ABT 1840
+1 DEAT Y
+1 FAMC @F4@
+1 FAMS @F1@
+0 @I3@ INDI
+1 NAME Lena /Veenstra/
+1 SEX F
+1 BIRT
+2 DATE 1846
+1 DEAT Y
+1 FAMS @F1@
+0 @I4@ INDI
+1 NAME Martijn /Brugman/
+1 SEX M
+1 BIRT
+2 DATE 1868
+1 DEAT
+2 DATE 1908
+1 FAMS @F2@
+0 @I5@ INDI
+1 NAME Eva /Brugman/
+1 SEX F
+1 BIRT
+2 DATE 1898
+1 DEAT Y
+1 FAMC @F2@
+0 @I6@ INDI
+1 NAME Pieter /Kade/
+1 SEX M
+1 BIRT
+2 DATE 1873
+1 DEAT Y
+1 FAMS @F3@
+0 @I7@ INDI
+1 NAME Ida /Rietveld/
+1 SEX F
+1 BIRT
+2 DATE ABT 1815
+1 DEAT Y
+1 FAMS @F4@
+0 @I8@ INDI
+1 NAME Testpersoon /Privacyproef/
+1 NOTE Atlasproef-afgeschermd
+1 SEX F
+1 BIRT
+2 DATE 2000
+2 PLAC ProefplaatsPrivaat
+0 @F1@ FAM
+1 HUSB @I2@
+1 WIFE @I3@
+1 CHIL @I1@
+0 @F2@ FAM
+1 HUSB @I4@
+1 WIFE @I1@
+1 CHIL @I5@
+1 MARR
+2 DATE 18 JUL 1895
+2 PLAC Dokkum
+2 SOUR Fictief huwelijksregister, akte 31
+2 NOTE Atlasproef-relatienotitie
+0 @F3@ FAM
+1 HUSB @I6@
+1 WIFE @I1@
+1 MARR
+2 DATE 1911
+2 PLAC Leeuwarden
+0 @F4@ FAM
+1 WIFE @I7@
+1 CHIL @I2@
+0 TRLR
