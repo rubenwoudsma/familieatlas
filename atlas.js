@@ -511,30 +511,76 @@
     if(!end)return;
     var path=familyPath(p,end,withHouseholds);
     if(!path){empty(box,"In deze export is met deze keuze geen verbinding gevonden.");return;}
-    add(box,"p","Lees van links naar rechts. Naar een ouder gaat de lijn omlaag, naar een kind omhoog. Een gezinstak loopt horizontaal.","path-key");
-    var viewport=add(box,"div","","path-viewport");viewport.tabIndex=0;
-    viewport.setAttribute("role","region");viewport.setAttribute("aria-label","Schema van de verbinding");
-    var trail=add(viewport,"ol","","family-trail");
-    var level=0, low=0, nodes=[{person:p,level:0,role:"Beginpersoon"}];
+    drawRelationship(box,p,end,path);
+  }
+  var routeObserver=null, redrawRoute=null;
+  function drawRelationship(box,start,end,path){
+    function identity(person){
+      var date=text(person.el,".birth .date");
+      return person.name+(date?" (geboren "+date+")":"");
+    }
+    add(box,"h3",identity(start)+" ? "+identity(end),"route-title");
+    var summary=add(box,"p","","path-key");
+    var board=add(box,"div","","route-board");
+    var wires=svgEl("svg",{"class":"route-wires","aria-hidden":"true","focusable":"false"});
+    board.appendChild(wires);
+    var list=add(board,"ol","","family-trail");
+    var nodes=[{p:start,level:0,lane:0,direction:0,role:"Beginpersoon"}];
+    var lane=0,lowest=0,turns=0;
     path.forEach(function(step){
-      var parent=step.label==="is kind van", child=step.label==="is ouder van";
-      level+=parent?1:child?-1:0;low=Math.min(low,level);
-      nodes.push({person:step.person,level:level,role:parent?"Ouder":child?"Kind":"Zelfde gezinstak"});
+      var prev=nodes[nodes.length-1];
+      var d=step.label==="is kind van"?-1:step.label==="is ouder van"?1:0;
+      if(d && prev.direction && d!==prev.direction){
+        prev.lane++;prev.turn=d<0?"Verder naar een ouder":"Verder naar een kind";
+        lane++;turns++;
+      }else if(!d){lane++;}
+      var level=prev.level+d;
+      lowest=Math.min(lowest,level);
+      nodes.push({p:step.person,level:level,lane:lane*2,direction:d,
+        role:d<0?"Ouder van de vorige persoon":d>0?"Kind van de vorige persoon":"Zelfde gezinstak"});
     });
-    nodes.forEach(function(node,i){
-      var row=node.level-low+1, li=add(trail,"li");
-      li.style.gridRow=String(row);li.style.gridColumn=String(i*2+1);
-      add(li,"small",node.role);anchor(li,node.person.name,node.person.id);
-      if(!i)return;
-      var delta=node.level-nodes[i-1].level;
-      // Draw the connector in the gap before its destination, leaving the ordered list intact.
-      var svg=svgEl("svg",{viewBox:"0 0 100 100",preserveAspectRatio:"none","aria-hidden":"true","class":"path-edge"});
-      svg.appendChild(svgEl("line",{x1:0,x2:100,y1:delta>0?25:delta<0?75:50,y2:delta>0?75:delta<0?25:50,"vector-effect":"non-scaling-stroke"}));
-      var edge=add(li,"span","","path-gap");edge.appendChild(svg);
-      edge.className+=" "+(delta>0?"descends":delta<0?"ascends":"flat");
+    var columns=lane+1;
+    list.style.gridTemplateColumns="repeat("+columns*2+", minmax(0,1fr))";
+    nodes.forEach(function(n,i){
+      var li=n.card=add(list,"li","",n.turn?"route-turn":"route-node");
+      li.style.gridRow=String(n.level-lowest+1);li.style.gridColumn=(n.lane+1)+" / span 2";
+      add(li,"small",(i+1)+" ? "+n.role);
+      anchor(li,n.p.name,n.p.id);
+      var date=text(n.p.el,".birth .date");
+      if(date)add(li,"span","Geboren "+date,"route-date");
+      if(n.turn)add(li,"strong",n.turn,"route-change");
     });
+    function draw(){
+      var stacked=board.clientWidth<columns*165 || !window.CSS || !window.CSS.supports("display","grid");
+      board.className="route-board"+(stacked?" stacked":"");
+      summary.textContent=path.length+(path.length===1?" stap":" stappen")+" ? "+turns+
+        (turns===1?" richtingswissel. ":" richtingswissels. ")+(stacked?"Volg de nummers van boven naar beneden.":"Volg de nummers. Ouders staan boven hun kinderen.");
+      while(wires.firstChild)wires.removeChild(wires.firstChild);
+      var rect=board.getBoundingClientRect();
+      nodes.slice(1).forEach(function(n,i){
+        var prev=nodes[i],a=prev.card.getBoundingClientRect(),b=n.card.getBoundingClientRect();
+        var d=stacked?1:n.direction;
+        var x1=a.left-rect.left+a.width*(prev.turn&&!stacked?0.68:0.5);
+        var x2=b.left-rect.left+b.width*(n.turn&&!stacked?0.32:0.5);
+        var y1=(d>0?a.bottom:a.top)-rect.top, y2=(d>0?b.top:b.bottom)-rect.top;
+        var mid=(y1+y2)/2, line="M"+x1+" "+y1+" V"+mid+" H"+x2+" V"+y2;
+        if(!d){
+          x1=a.right-rect.left;x2=b.left-rect.left;
+          y1=a.top-rect.top+a.height/2;y2=b.top-rect.top+b.height/2;
+          mid=(x1+x2)/2;line="M"+x1+" "+y1+" H"+mid+" V"+y2+" H"+x2;
+        }
+        wires.appendChild(svgEl("path",{d:line,"class":n.direction===0?"household-wire":"descent-wire"}));
+      });
+    }
+    redrawRoute=draw;draw();
+    if(window.ResizeObserver){
+      routeObserver=new window.ResizeObserver(draw);
+      routeObserver.observe(board);
+    }
   }
   function render(){
+    if(routeObserver){routeObserver.disconnect();routeObserver=null;}
+    redrawRoute=null;
     var parts=location.hash.slice(1).split("/"),p=people[parts[0]];
     main.innerHTML="";
     if(!p){
@@ -583,6 +629,7 @@
     }
     else window.scrollTo(0,0);
   }
+  window.addEventListener("resize",function(){if(redrawRoute && !routeObserver)redrawRoute();});
   render();
   library.style.display="none";
   window.addEventListener("hashchange",render);

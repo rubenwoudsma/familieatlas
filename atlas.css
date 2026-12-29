@@ -183,13 +183,17 @@ header a + a { margin-left: .5rem }
 .photo-stage.zoomed img { max-width:none; max-height:none }
 .inline-viewer { position:static; display:block; max-width:100%; margin-top:1rem }
 .path-key { font-size:.88rem; color:var(--muted) }
-.path-viewport { max-width:100%; overflow:auto; padding:.2rem }
-.family-trail { display:inline-grid; grid-auto-columns:10rem 3rem; grid-auto-rows:7rem; align-items:center; list-style:none; margin:0; padding:0 }
-.family-trail li { position:relative; border:1px solid #aa896b; border-radius:.3rem; background:#fffdfa; padding:.45rem .65rem; line-height:1.25; overflow-wrap:anywhere }
+
+.route-title { margin:1.3rem 0 .25rem }
+.route-board { position:relative; max-width:76rem; margin:.8rem auto }
+.route-wires { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; fill:none; stroke:#8a603e; stroke-width:2 }
+.household-wire { stroke-dasharray:5 3 }
+.family-trail { display:grid; position:relative; align-items:center; justify-items:center; list-style:none; margin:0; padding:.3rem; row-gap:1.6rem }
+.family-trail li { width:min(14rem,94%); background:#fffdfa; border:1px solid #aa896b; border-radius:.3rem; padding:.5rem .7rem; line-height:1.3; overflow-wrap:anywhere }
 .family-trail li:first-child,.family-trail li:last-child { background:var(--tint); border-color:var(--brown) }
-.family-trail small { display:block; color:var(--muted); margin-bottom:.2rem }
-.path-gap { display:block; position:absolute; right:100%; width:calc(3rem + 2px); height:14rem; pointer-events:none }
-.path-gap.descends { top:calc(50% - 10.5rem) }
-.path-gap.ascends { top:calc(50% - 3.5rem) }
-.path-gap.flat { height:1rem; top:calc(50% - .5rem) }
-.path-edge { display:block; width:100%; height:100%; stroke:#896343; stroke-width:2 }
+.family-trail small,.route-date,.route-change { display:block; font-size:.78rem; color:var(--muted) }
+.family-trail a { font:1.07rem Georgia,serif }
+.family-trail .route-turn { border:2px solid #8a603e }
+.route-change { color:var(--brown); margin-top:.15rem }
+.route-board.stacked .family-trail { display:flex; flex-direction:column; align-items:flex-start; gap:1.2rem }
+.route-board.stacked .family-trail li { width:min(100%,24rem) }

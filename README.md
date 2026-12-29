@@ -4,7 +4,7 @@ Met Familieatlas maak je van je stamboom een website waarop familieleden zelf ku
 
 ## De testversie proberen
 
-1. Download **Familieatlas-1.0-RC2.zip** uit de [GitHub-release](https://github.com/rubenwoudsma/familieatlas/releases/tag/v1.0.0-rc.2) en pak het bestand uit.
+1. Download **Familieatlas-1.0-RC3.zip** uit de [GitHub-release](https://github.com/rubenwoudsma/familieatlas/releases/tag/v1.0.0-rc.3) en pak het bestand uit.
 2. Open **Voorbeeld/index.html** in je browser om de fictieve familie te bekijken. Kies Anna Rietveld en open **Beeldmateriaal** voor de twee voorbeeldakten.
 3. Wil je je eigen stamboom gebruiken? Plaats de uitgepakte map bij je eigen Aldfaer-sjablonen en kies **Familieatlas** in het rapportvenster. Genereer de eerste test in een lege uitvoermap. Open daarna **Familieatlas.html**.
 

@@ -1,5 +1,10 @@
 ﻿# Releaseoverzicht
 
+## 1.0 RC3
+
+- Lange verwantschapspaden lopen in kolommen met doorlopende verbindingslijnen. De kaarten zijn genummerd en markeren waar de richting wisselt. Het begin en einde staan ook samen boven het schema.
+- De kaarten tonen de bekende geboortedatum om naamgenoten te onderscheiden. Op smalle schermen wordt het pad een verticale leesroute.
+
 ## 1.0 RC2
 
 - Het verwantschapspad toont personen als aanklikbare blokken. De lijn verandert van richting bij een generatiewissel. Een directe verbinding via een gezinstak blijft horizontaal.

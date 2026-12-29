@@ -54,7 +54,7 @@ _RELABEGI _SETORDE(AtlasPersonen)?_BEGI <div class="household" data-relation="AT
 <div class="all-children">_CHILBEGI _SETORDE(AtlasPersonen)?_BEGI <a class="child" href="#p[:_CODEINTE:]">ATLASNAAM</a> _END _CHILEND</div></div>
 _PROGRESS
 _SETEND</div>
-<footer>Familieatlas 1.0 RC2 &middot; Samengesteld met Aldfaer
+<footer>Familieatlas 1.0 RC3 &middot; Samengesteld met Aldfaer
 _USERMAIL?_BEGI <div class="publisher">Contact _USERNAME?_BEGI met _USERNAME _END &middot; <a id="beheerder-mail" href="mailto:_USERMAIL">_USERMAIL</a></div> _END
 </footer>
 <script src="atlas.js"></script></body></html>
