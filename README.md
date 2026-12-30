@@ -2,6 +2,8 @@
 
 Met Familieatlas maak je van je stamboom een website waarop familieleden zelf kunnen rondkijken. Ze kunnen een plaats in de levensloop aanklikken, een akte vergroten of uitzoeken hoe twee personen met elkaar verbonden zijn. De site werkt offline en op gewone webhosting.
 
+[Open de interactieve demo](https://rubenwoudsma.github.io/familieatlas/). Je begint bij Eva Brugman. Kies **Familielijnen** en daarna **Volg de moederlijn** om haar familie te verkennen. Je hebt hiervoor geen Aldfaer of download nodig.
+
 ## De testversie proberen
 
 1. Download **Familieatlas-1.0-RC2.zip** uit de [GitHub-release](https://github.com/rubenwoudsma/familieatlas/releases/tag/v1.0.0-rc.2) en pak het bestand uit.
