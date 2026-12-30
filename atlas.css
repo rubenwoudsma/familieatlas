@@ -197,3 +197,11 @@ header a + a { margin-left: .5rem }
 .route-change { color:var(--brown); margin-top:.15rem }
 .route-board.stacked .family-trail { display:flex; flex-direction:column; align-items:flex-start; gap:1.2rem }
 .route-board.stacked .family-trail li { width:min(100%,24rem) }
+
+.origin-controls, .lineage-choices { display: flex; flex-wrap: wrap; align-items: baseline; gap: .35rem .8rem; margin-top: .65rem }
+.origin-controls button { font: inherit; cursor: pointer }
+.lineage-choices a { padding: .3rem .6rem; border: 1px solid var(--line); border-radius: .25rem }
+.lineage-choices a[aria-current] { background: var(--brown); color: white }
+.lineage { padding-left: 2rem }
+.lineage li { padding: .3rem .6rem; border-left: 2px solid var(--line) }
+.lineage li span { display: block; color: var(--muted); font-size: .88rem }

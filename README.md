@@ -2,13 +2,16 @@
 
 Met Familieatlas maak je van je stamboom een website waarop familieleden zelf kunnen rondkijken. Ze kunnen een plaats in de levensloop aanklikken, een akte vergroten of uitzoeken hoe twee personen met elkaar verbonden zijn. De site werkt offline en op gewone webhosting.
 
-## De testversie proberen
+[Open de interactieve demo](https://rubenwoudsma.github.io/familieatlas/). Je begint bij Eva Brugman. Kies **Familielijnen** en daarna **Volg de moederlijn** om haar familie te verkennen. Je hebt hiervoor geen Aldfaer of download nodig.
 
-1. Download **Familieatlas-1.0-RC3.zip** uit de [GitHub-release](https://github.com/rubenwoudsma/familieatlas/releases/tag/v1.0.0-rc.3) en pak het bestand uit.
-2. Open **Voorbeeld/index.html** in je browser om de fictieve familie te bekijken. Kies Anna Rietveld en open **Beeldmateriaal** voor de twee voorbeeldakten.
-3. Wil je je eigen stamboom gebruiken? Plaats de uitgepakte map bij je eigen Aldfaer-sjablonen en kies **Familieatlas** in het rapportvenster. Genereer de eerste test in een lege uitvoermap. Open daarna **Familieatlas.html**.
+## Testen met je eigen stamboom
 
-De handleiding beschrijft de rapportinstellingen voor foto's, bronnen, notities en het privacyfilter. Controleer vóór publicatie ook het rapport en de meegekopieerde bestanden. [Handleiding en praktijkproef](Leesmij.md)
+1. [Download Familieatlas 1.1 proef 1 voor Aldfaer (ZIP)](https://github.com/rubenwoudsma/familieatlas/releases/download/v1.1.0-proef.1/Familieatlas-1.1-proef-1.zip).
+2. Open **Downloads** in Windows Verkenner. Klik met rechts op **Familieatlas-1.1-proef-1.zip** en kies **Alles uitpakken**.
+3. Kopieer de uitgepakte map **Familieatlas** als geheel naar de map waarin je je eigen Aldfaer-sjablonen bewaart. Je herkent de juiste map aan **Familieatlas.asj**, **atlas_openingsscherm.asjl**, **atlas.css** en **atlas.js**, die naast elkaar staan.
+4. Open je stamboom in Aldfaer en kies **Familieatlas** in het rapportvenster. Genereer de eerste proef in een lege uitvoermap. Open daarna **Familieatlas.html** om je website te bekijken.
+
+Je kunt de demo ook zonder internet bekijken. Open daarvoor **Voorbeeld/index.html** in de uitgepakte map. Meer uitleg over foto's, bronnen, notities en het privacyfilter vind je in de [handleiding](Leesmij.md).
 
 ## Op de website
 
@@ -16,6 +19,20 @@ De handleiding beschrijft de rapportinstellingen voor foto's, bronnen, notities 
 - **Levensloop, bronnen en beelden** brengen gebeurtenissen, notities en bijbehorende familieleden samen.
 - **Verwantschap en kwartiercirkel** tonen de stappen tussen twee personen en de voorouders van één persoon.
 - **Dashboard** maakt onder andere geboorteperioden, familienamen en geboorteplaatsen aanklikbaar.
+
+## Het sjabloon onderhouden
+
+Begin bij `render()` in `atlas.js` als je een scherm wilt aanpassen. De functie leest het adres na het hekje en kiest het scherm. Bij `#p123/bronnen` zoekt ze bijvoorbeeld record `p123` op en roept ze `sources()` aan. In de paginabron vind je de gegevens die Aldfaer heeft geschreven onder `#bibliotheek`. In het tabblad Elementen van de browser zie je onder `#atlas` de kaart die JavaScript daarvan maakt.
+
+| Wat wil je aanpassen? | Waar begin je? |
+| --- | --- |
+| Gegevens op de tijdlijn | Zoek de gebeurtenis in `Familieatlas.asj`. Elke `.entry` heeft een titel en velden voor datum en plaats. `entry()` leest die in en `events()` voegt onder meer de geboorten van kinderen toe. |
+| Een bron of notitie | Controleer eerst of het sjabloon het veld volgens de Aldfaer-instellingen mag uitvoeren. `sources()` verzamelt de tekst op de kaart en `rich()` neemt de toegestane opmaak over. |
+| Het verwantschapsschema | `familyConnections()` verzamelt de verbindingen, `familyPath()` zoekt de kortste route en `drawRelationship()` plaatst de kaarten en lijnen. De vormgeving staat in `atlas.css`. |
+
+Documenteer een nieuwe functie direct boven de definitie met `/** ... */`. Beschrijf wat de aanroeper moet weten. Gebruik bij zoek- en rekenfuncties `@param` voor de invoer en `@returns` voor de uitkomst, ook wanneer er niets is gevonden. Een uitgewerkt voorbeeld staat bij `familyPath()`. [JSDoc-handleiding](https://jsdoc.app/about-getting-started)
+
+Open na een JavaScript- of CSS-wijziging `Voorbeeld/index.html` om met fictieve personen te testen. Genereer na een wijziging in het sjabloon ook een nieuw rapport met de proeffamilie. Controleer bij wijzigingen aan bronnen of notities zowel de kaart als de paginabron met het betreffende veld aan en uit.
 
 ## Feedback op de testversie
 

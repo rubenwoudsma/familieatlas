@@ -1,5 +1,11 @@
 ﻿# Releaseoverzicht
 
+## 1.1 proef 1
+
+- De maker kiest het openingsscherm bij export. Bezoekers kunnen hun eigen vertrekpunt kiezen en vanaf een volgende persoonskaart de verbinding terugzoeken.
+- Familielijnen toont de vader- of moederlijn van de geopende persoon. Elke generatie verwijst naar de bestaande levensloop.
+- De webpublicatie bestaat uit één HTML-bestand, CSS, JavaScript en de gekozen afbeeldingen.
+
 ## 1.0 RC3
 
 - Lange verwantschapspaden lopen in kolommen met doorlopende verbindingslijnen. De kaarten zijn genummerd en markeren waar de richting wisselt. Het begin en einde staan ook samen boven het schema.

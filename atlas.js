@@ -1,4 +1,21 @@
-﻿/* ES5 syntax also lets older embedded viewers reach the static document. */
+﻿/**
+ * @file Bouwt de Familieatlas uit de persoonsrecords in de HTML-export.
+ * Begin bij render() voor de navigatie en bij entry() voor een gebeurtenis.
+ * Houd de syntaxis geschikt voor ES5, ook voor de ingebouwde viewer van Aldfaer.
+ */
+/**
+ * @typedef {Object} Persoon
+ * @property {string} id Anker van het record, inclusief de p voor de Aldfaer-code.
+ * @property {Element} el Het oorspronkelijke HTML-element met de geëxporteerde gegevens.
+ * @property {string} name Volledige weergavenaam.
+ * @property {string} surname Achternaam voor de sortering in het register.
+ */
+/**
+ * @typedef {Object} Gezinstak
+ * @property {Persoon} [partner]
+ * @property {Persoon[]} kids
+ * @property {string} [relation] Relatievorm zoals opgenomen in de export.
+ */
 (function () {
   "use strict";
   if (!document.querySelectorAll || !window.addEventListener ||
@@ -8,11 +25,17 @@
   if (!library || !main) return;
   var people = Object.create(null), ordered = [], letter = "", query = "";
   var months = "januari februari maart april mei juni juli augustus september oktober november december".split(" ");
+
+  // HTML lezen en opbouwen
+
+  /** Geeft overeenkomende elementen terug als array voor map, filter en forEach. */
   function all(root, selector) { return Array.prototype.slice.call(root.querySelectorAll(selector)); }
+  /** Leest de tekst van de eerste treffer. Een ontbrekend veld levert een lege tekst op. */
   function text(root, selector) {
     var found = root.querySelector(selector);
     return found ? (found.textContent || "").replace(/^\s+|\s+$/g, "") : "";
   }
+  /** Voegt een element toe en vult de waarde als gewone tekst in. Geeft het element terug. */
   function add(parent, tag, value, cls) {
     var el = document.createElement(tag);
     if (cls) el.className = cls;
@@ -20,16 +43,23 @@
     parent.appendChild(el);
     return el;
   }
+  /** Maakt een interne link. Geef de route mee zonder het hekje. */
   function anchor(parent, name, hash, cls) {
     var a = add(parent, "a", name, cls);
     a.href = "#" + hash;
     return a;
   }
+  /** Maakt zoektekst vergelijkbaar op kleine letters en waar mogelijk zonder accenten. */
   function fold(s) {
     s = s.toLowerCase();
     return s.normalize ? s.normalize("NFD").replace(/[\u0300-\u036f]/g,"") : s;
   }
+
+  // Persoonsindex en interne verwijzingen
+
+  /** Zoekt de persoon op naar wie het anker in de export verwijst. */
   function readRef(a) { return people[a.getAttribute("href").slice(1)]; }
+  /** Verzamelt alleen verwijzingen naar personen die in deze export voorkomen. */
   function refs(root, selector) { return all(root,selector).map(readRef).filter(Boolean); }
   all(library, ".record").forEach(function (el) {
     var p = {id:el.id, el:el, name:text(el,".name") || "Naam onbekend", surname:text(el,".surname") || "(onbekend)"};
@@ -40,6 +70,7 @@
   var header=document.querySelector("header");
   anchor(header,"Plaatsen","plaatsen","place-register-link");
   header.insertBefore(anchor(header,"Dashboard","dashboard"),header.querySelector("a"));
+  /** Bouwt uit het geëxporteerde beheeradres een mailto-link, eventueel met naam en kaartnummer. */
   function mailLink(parent,p) {
     var contact=document.getElementById("beheerder-mail");
     if(!contact)return;
@@ -56,12 +87,21 @@
     var link=add(parent,"a",p?"Mail over deze persoon":"Mail de beheerder","contact-link");
     link.href="mailto:"+encodeURIComponent(address).replace("%40","@")+"?subject="+encodeURIComponent(subject)+(body?"&body="+encodeURIComponent(body):"");
   }
+  /** Tekent een familiekaartje met de rol en een link naar de persoon. */
   function cardLink(parent,p,role) {
     var box=add(parent,"div","","relative");
     add(box,"small",role);
     anchor(box,p.name,p.id);
     return box;
   }
+
+  // Gezinnen en gebeurtenissen uit de export
+
+  /**
+   * Bepaalt de sorteervolgorde van een Nederlandse datum, ook als alleen het jaar bekend is.
+   * @param {string} s Datumtekst uit de export.
+   * @returns {number} Jaar × 10000 plus maand × 100 en dag. Zonder herkenbaar jaar volgt Infinity.
+   */
   function birthKey(s) {
     var y=s.match(/\b(\d{3,4})\b/);
     if (!y) return Infinity;
@@ -71,6 +111,11 @@
     var day=m ? +(m[1] || 0) : iso ? +iso[1] : 0;
     return +y[1]*10000+month*100+day;
   }
+  /**
+   * Leest één gebeurtenis uit een HTML-record. Bron en notitie blijven DOM-elementen voor rich().
+   * @param {Element} el Het element met de klasse entry.
+   * @param {string} [label] Vervangende titel, bijvoorbeeld bij de geboorte van een kind.
+   */
   function entry(el,label) {
     var title = (label || text(el,"h3")).replace(/^5 met /,"Relatievorm onbekend met ").replace(/^4 met /,"Geen partnerrelatie met ");
     return {title:title, date:text(el,".date"), place:text(el,".place"),
@@ -78,6 +123,11 @@
       peer:people[el.getAttribute("data-peer")],
       source:el.querySelector(".source"), note:el.querySelector(".note")};
   }
+  /**
+   * Groepeert kinderen per gezinstak. Kinderen zonder bekende tak krijgen samen een eigen groep.
+   * @param {Persoon} p Persoon van wie de gezinnen worden gelezen.
+   * @returns {Gezinstak[]} Gezinstakken in de volgorde van de export.
+   */
   function households(p) {
     var seen={}, groups=all(p.el,".household").map(function(el){
       var kids=refs(el,".child");
@@ -88,6 +138,12 @@
     if(loose.length) groups.push({kids:loose});
     return groups;
   }
+  /**
+   * Combineert eigen feiten met geboorten van kinderen. Koppelt partners en vult waar mogelijk de relatievorm in groups aan.
+   * @param {Persoon} p Hoofdpersoon van de tijdlijn.
+   * @param {Gezinstak[]} groups Gezinstakken uit households(p).
+   * @returns {Object[]} Gebeurtenissen op datum, bij gelijke sortering in invoervolgorde.
+   */
   function events(p,groups) {
     var list=all(p.el,".entry").map(function(el){return entry(el);}), seen={};
     list.forEach(function(e){
@@ -118,6 +174,10 @@
     list.sort(function(a,b){return (a.key-b.key) || a.order-b.order;});
     return list;
   }
+
+  // Onderdelen van de persoonskaart
+
+  /** Kopieert tekst, toegestane opmaak en weblinks uit een bron of notitie naar de kaart. */
   function rich(parent,node) {
     if(!node || !node.textContent.trim()) return;
     function copy(from,to) {
@@ -135,11 +195,15 @@
     }
     copy(node,parent);
   }
+  /** Controleert of een optioneel tekstelement zichtbare inhoud heeft. */
   function has(n){return n && !!n.textContent.trim();}
+  /** Voegt een sectie met kop toe en geeft die terug om verder te vullen. */
   function panel(box,id,label) {
     var section=add(box,"section","","panel");section.id=id;add(section,"h2",label);return section;
   }
+  /** Schrijft de melding voor een onderdeel zonder gegevens. */
   function empty(box,msg){add(box,"p",msg,"empty");}
+  /** Tekent ouders, partners en kinderen. full kiest de uitgebreide familieweergave. */
   function family(box,p,groups,full){
     var chart=add(box,"div","",full?"family-chart full":"family-chart");
     var par=add(chart,"div","","parent-row");
@@ -155,11 +219,14 @@
     });
     if(!par.children.length && !groups.length)empty(chart,"Geen directe familie opgenomen.");
   }
+  /** Maakt een element in de SVG-naamruimte en stelt de attributen in. */
   function svgEl(tag,attrs){
     var e=document.createElementNS("http://www.w3.org/2000/svg",tag);
     Object.keys(attrs).forEach(function(k){e.setAttribute(k,attrs[k]);});return e;
   }
+  /** Rekent een straal en hoek om naar coördinaten voor de kwartiercirkel. */
   function point(r,a){return [200+r*Math.sin(a),200-r*Math.cos(a)];}
+  /** Tekent de kwartiercirkel met links naar de beschikbare voorouderkaarten. */
   function ancestors(box,p) {
     var slots=[null,p], i, role=["","","Vader","Moeder","Vader van vader","Moeder van vader","Vader van moeder","Moeder van moeder"];
     for(i=1;i<=3;i++)if(slots[i]){
@@ -189,11 +256,13 @@
       center.textContent=p.name.split(/\s+/)[0];svg.appendChild(center);
     }
   }
+  /** Voegt de beschikbare bron en notitie van een gebeurtenis toe. */
   function notes(parent,e){
     [["source","Bron"],["note","Notitie"]].forEach(function(pair){
       if(has(e[pair[0]])){add(parent,"strong",pair[1]);rich(add(parent,"div","","transcript"),e[pair[0]]);}
     });
   }
+  /** Tekent de gesorteerde levensloop met ankers voor links naar afzonderlijke gebeurtenissen. */
   function life(box,p,list) {
     if(!list.length){empty(box,"Geen gebeurtenissen opgenomen.");return;}
     var strip=add(box,"div","","year-strip"), last="";
@@ -216,6 +285,7 @@
     });
     if(strip.children.length<2)strip.style.display="none";
   }
+  /** Brengt de persoonsnotitie en de bronnen en notities van gebeurtenissen samen. */
   function sources(box,p,list) {
     var count=0, personal=p.el.querySelector(".personal-note");
     if(has(personal)){add(box,"h3","Persoonsnotitie");rich(add(box,"div","","transcript"),personal);count++;}
@@ -228,6 +298,10 @@
     });
     if(!count)empty(box,"Geen bronnen of notities opgenomen.");
   }
+
+  // Namenregister, plaatsen en dashboard
+
+  /** Tekent het namenregister en past de letterkeuze en zoektekst toe. */
   function register(){
     document.title="Namenregister | Familieatlas";
     var hero=add(main,"div","","hero");add(hero,"h1","Namenregister");
@@ -259,6 +333,7 @@
     ordered.forEach(function(p){var c=fold(p.surname).charAt(0).toUpperCase();if(!initials[c]){button(c,c);initials[c]=true;}});
     input.oninput=function(){query=input.value;letter="";refresh();};refresh();
   }
+  /** Bouwt de plaatsindex bij het eerste bezoek en toont de gebeurtenissen op de gekozen plaats. */
   function places(encoded){
     if(!placeIndex){
       placeIndex=Object.create(null);
@@ -303,6 +378,7 @@
     input.oninput=function(){placeQuery=input.value;refreshPlaces();};refreshPlaces();
   }
   var dashboardRows;
+  /** Berekent de overzichten voor het dashboard en opent het detail uit de gekozen route. */
   function dashboard(parts){
     if(!dashboardRows){
       dashboardRows=ordered.map(function(p){
@@ -398,6 +474,10 @@
     fill();more.onclick=fill;
     return detail;
   }
+
+  // Beeldmateriaal
+
+  /** Toont de geëxporteerde afbeeldingen en opent de gekozen foto vergroot binnen de pagina. */
   function album(box,photos){
     var grid=add(box,"div","","album-grid");
     var viewer=add(box,"dialog","","photo-viewer"), opener;
@@ -439,6 +519,10 @@
     });
   }
   var connections;
+
+  // Verwantschap zoeken en tekenen
+
+  /** Bouwt eenmaal de verbindingen tussen geëxporteerde personen. Elke verbinding is in beide richtingen te volgen. */
   function familyConnections(){
     if(connections)return connections;
     connections=Object.create(null);
@@ -464,6 +548,13 @@
     });
     return connections;
   }
+  /**
+   * Zoekt in de breedte naar een route met het kleinste aantal stappen.
+   * @param {Persoon} start Beginpersoon.
+   * @param {Persoon} end Eindpersoon.
+   * @param {boolean} withHouseholds Ook rechtstreeks tussen partners zoeken.
+   * @returns {Array<{person: Persoon, label: string}>|null} Stappen vanaf start, zonder de beginpersoon. null als er geen route is.
+   */
   function familyPath(start,end,withHouseholds){
     var graph=familyConnections(), queue=[start], previous=Object.create(null);
     previous[start.id]=null;
@@ -483,6 +574,7 @@
     }
     return path.reverse();
   }
+  /** Toont de persoonskeuze en vraagt voor het gekozen paar een verwantschapsroute op. */
   function relationship(box,p,end,withHouseholds){
     var form=add(box,"form","","path-form");
     var search=add(add(form,"label","Zoek een naam "),"input");search.type="search";
@@ -514,6 +606,7 @@
     drawRelationship(box,p,end,path);
   }
   var routeObserver=null, redrawRoute=null;
+  /** Plaatst de routekaarten per generatie en tekent de verbindingen tussen de gemeten kaartposities. */
   function drawRelationship(box,start,end,path){
     function identity(person){
       var date=text(person.el,".birth .date");
@@ -578,10 +671,60 @@
       routeObserver.observe(board);
     }
   }
+
+  // Vertrekpunt en familielijnen
+
+  var openingPerson = people[main.getAttribute("data-start")] || null;
+  var origin = openingPerson;
+
+  /** Houdt het vertrekpunt vast terwijl de bezoeker andere kaarten bekijkt. */
+  function originControls(hero, person) {
+    var bar = add(hero, "div", "", "origin-controls");
+    add(bar, "span", "Vertrekpunt ");
+    anchor(bar, origin.name, origin.id);
+    if (person === origin) return;
+    anchor(bar, "Toon verbinding met " + origin.name, person.id + "/verwantschap/" + origin.id);
+    var change = add(bar, "button", "Maak dit mijn vertrekpunt");
+    change.type = "button";
+    change.onclick = function () {
+      origin = person;
+      render();
+      main.querySelector(".origin-controls a").focus();
+    };
+  }
+
+  /** Volgt dezelfde ouderrol vanaf de huidige kaart. Een ontbrekende of herhaalde verwijzing sluit de lijst af. */
+  function lineage(box, person, side) {
+    var maternal = side === "moeder";
+    var choices = add(box, "div", "", "lineage-choices");
+    var father = anchor(choices, "Volg de vaderlijn", person.id + "/lijnen/vader");
+    var mother = anchor(choices, "Volg de moederlijn", person.id + "/lijnen/moeder");
+    (maternal ? mother : father).setAttribute("aria-current", "page");
+    add(box, "h3", (maternal ? "Moederlijn van " : "Vaderlijn van ") + person.name);
+    var list = add(box, "ol", "", "lineage");
+    var visited = Object.create(null);
+    var role = maternal ? "mother" : "father";
+    var current = person;
+    while (current && !visited[current.id]) {
+      visited[current.id] = true;
+      var row = add(list, "li");
+      anchor(row, current.name, current.id + "/leven");
+      var birth = text(current.el, ".birth .date");
+      if (birth) add(row, "span", "Geboren " + birth);
+      current = refs(current.el, ".parents ." + role)[0];
+    }
+    add(box, "p", current ? "Deze persoon komt al eerder in de lijn voor." :
+      "Hier eindigt de " + (maternal ? "moederlijn" : "vaderlijn") + " in deze export.");
+  }
+
+  // Navigatie
+
+  /** Leest de route na het hekje in de URL en bouwt het gekozen scherm in #atlas opnieuw op. */
   function render(){
     if(routeObserver){routeObserver.disconnect();routeObserver=null;}
     redrawRoute=null;
     var parts=location.hash.slice(1).split("/"),p=people[parts[0]];
+    if (!parts[0]) p = openingPerson;
     main.innerHTML="";
     if(!p){
       var detail;
@@ -603,8 +746,11 @@
     var dates=[text(p.el,".birth .date"),text(p.el,".death .date")];
     add(hero,"p",[dates[0]?"Geboren "+dates[0]:"",dates[1]?"Overleden "+dates[1]:""].filter(Boolean).join(" · "));
     mailLink(hero,p);
+    if (!origin) origin = p;
+    originControls(hero, p);
     var tabs={leven:"Levensloop",familie:"Familie",bronnen:"Bronnen en notities",voorouders:"Kwartiercirkel"};
     tabs.verwantschap="Verwantschap";
+    tabs.lijnen="Familielijnen";
     if(photos.length)tabs.beelden="Beeldmateriaal ("+photos.length+")";
     var active=Object.prototype.hasOwnProperty.call(tabs,parts[1])?parts[1]:"leven";
     var nav=add(main,"nav");
@@ -613,6 +759,7 @@
     });
     var groups=households(p), list=events(p,groups);
     var dossier=add(main,"div","",active==="leven"?"dossier overview":"dossier");
+    if(active==="lijnen") lineage(panel(dossier,"lijnen","Familielijnen"),p,parts[2]);
     if(active==="beelden")album(panel(dossier,"beelden","Beeldmateriaal"),photos);
     if(active==="verwantschap")relationship(panel(dossier,"verwantschap","Hoe is "+p.name+" verbonden met…"),p,people[parts[2]],parts[3]==="gezin");
     if(active==="leven")life(panel(dossier,"leven","Levensloop"),p,list);
