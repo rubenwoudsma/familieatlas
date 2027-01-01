@@ -70,6 +70,7 @@
   var header=document.querySelector("header");
   anchor(header,"Plaatsen","plaatsen","place-register-link");
   header.insertBefore(anchor(header,"Dashboard","dashboard"),header.querySelector("a"));
+  header.insertBefore(anchor(header,"Start","start"),header.querySelector("a"));
   /** Bouwt uit het geëxporteerde beheeradres een mailto-link, eventueel met naam en kaartnummer. */
   function mailLink(parent,p) {
     var contact=document.getElementById("beheerder-mail");
@@ -256,10 +257,292 @@
       center.textContent=p.name.split(/\s+/)[0];svg.appendChild(center);
     }
   }
+  /** Leest huwelijken op beide partnerkaarten. In oudere exports moet de naam binnen het gezin eenduidig zijn. */
+  function marriageLines(first, second) {
+    var lines = [];
+    [first, second].forEach(function (person, side) {
+      var partner = side ? first : second;
+      all(person.el, ".entry").forEach(function (el) {
+        var match = /^(Huwelijk|Kerkelijk huwelijk) met (.+)$/.exec(text(el, "h3"));
+        if (!match) return;
+        var id = el.getAttribute("data-peer");
+        if (id) {
+          if (id !== partner.id) return;
+        } else {
+          var candidates = refs(person.el, ".household .partner").filter(function (p) { return p.name === match[2]; });
+          if (!candidates.length || !candidates.every(function (p) { return p === partner; })) return;
+        }
+        var when = text(el, ".date"), where = text(el, ".place");
+        if (!when && !where) return;
+        var label = match[1] === "Huwelijk" ? "Ouders gehuwd" : "Ouders kerkelijk gehuwd";
+        var line = label + (when ? " " + when : "") + (where ? " in " + where : "");
+        if (lines.indexOf(line) < 0) lines.push(line);
+      });
+    });
+    return lines;
+  }
+  /** Verzamelt het gekozen aantal generaties op kwartiernummer, inclusief herhaalde voorouders. */
+  function pedigreeSlots(person, generations) {
+    var slots = [null, person];
+    for (var n = 1; n < Math.pow(2, (generations || 4) - 1); n++) {
+      if (!slots[n]) continue;
+      ["father", "mother"].forEach(function (role, side) {
+        var parent = refs(slots[n].el, ".parents ." + role)[0];
+        if (!parent) return;
+        // Eenzelfde voorouder mag in beide takken voorkomen, alleen een lus in deze tak stopt.
+        for (var i = n; i; i = Math.floor(i / 2)) {
+          if (slots[i] === parent) return;
+        }
+        var number = n * 2 + side;
+        slots[number] = parent;
+      });
+    }
+    return slots;
+  }
+  /** Tekent de kwartieren als afdrukbaar blad, met de oudste generatie bovenaan. */
+  function pedigreeSheet(box, slots) {
+    var highest = slots.length - 1;
+    if (highest === 1) { empty(box, "Geen voorouders opgenomen."); return; }
+    var print = add(box, "button", "Druk kwartierblad af", "sheet-print");
+    print.type = "button";
+    print.onclick = function () { window.print(); };
+    var sheet = add(box, "div", "", "ancestor-sheet");
+    var branches = add(sheet, "div", "", "sheet-branches");
+    var top = highest >= 8 ? 8 : highest >= 4 ? 4 : 2;
+    function cell(row, number) {
+      var p = slots[number];
+      var card = add(row, "div", "", p ? "sheet-cell" : "sheet-cell vacant");
+      var father = slots[number * 2], mother = slots[number * 2 + 1];
+      if (father && mother) {
+        marriageLines(father, mother).forEach(function (line) { add(card, "span", line, "sheet-marriage"); });
+      }
+      add(card, "small", String(number));
+      if (!p) { add(card, "span", "Onbekend"); return; }
+      anchor(card, p.name, p.id);
+      var birth = text(p.el, ".birth .date"), death = text(p.el, ".death .date");
+      var birthplace = text(p.el, ".birth .place");
+      if (birth || birthplace) add(card, "span", "Geb." + (birth ? " " + birth : "") + (birthplace ? " in " + birthplace : ""));
+      if (death) add(card, "span", "Overl. " + death);
+    }
+    ["Vaderszijde", "Moederszijde"].forEach(function (label, side) {
+      var branch = add(branches, "section", "", "sheet-branch");
+      add(branch, "h3", label);
+      for (var first = top; first >= 2; first /= 2) {
+        var row = add(branch, "div", "", "sheet-row");
+        var start = first + side * first / 2;
+        for (var number = start; number < start + first / 2; number++) cell(row, number);
+      }
+    });
+    cell(sheet, 1);
+  }
+  /** Geeft bekende kwartieren per generatie, inclusief hun oorspronkelijke kwartiernummer. */
+  function pedigreeText(box, slots) {
+    ["Kwartierdrager", "Ouders", "Grootouders", "Overgrootouders"].forEach(function (label, level) {
+      var start = Math.pow(2, level);
+      if (start >= slots.length) return;
+      add(box, "h3", label);
+      var list = add(box, "ol", "", "pedigree-text");
+      for (var n = start; n < start * 2; n++) {
+        var person = slots[n];
+        if (!person) continue;
+        var row = add(list, "li");
+        row.value = n;
+        anchor(row, person.name, person.id);
+        var birth = [text(person.el, ".birth .date"), text(person.el, ".birth .place")].filter(Boolean);
+        if (birth.length) add(row, "span", " · geboren " + birth.join(", "));
+      }
+    });
+  }
+
+  /** Groepeert geboorteplaatsen van de kwartierdrager en voorouders. Elke persoon telt eenmaal per plaats. */
+  function pedigreePlaces(box, slots) {
+    var groups = Object.create(null), seen = Object.create(null), items = [];
+    slots.forEach(function (person) {
+      if (!person || seen[person.id]) return;
+      seen[person.id] = true;
+      var place = text(person.el, ".birth .place");
+      if (!groups[place]) {
+        groups[place] = {place:place, people:[]};
+        items.push(groups[place]);
+      }
+      groups[place].people.push(person);
+    });
+    items.sort(function (a,b) {
+      return b.people.length - a.people.length || a.place.localeCompare(b.place,"nl");
+    });
+    var total = Object.keys(seen).length;
+    add(box,"p","Elke persoon telt één keer. Hoe groter het vak, hoe meer personen dezelfde geboorteplaats hebben.");
+    var map = add(box,"div","","geo-tree"), detail = add(box,"section","","geo-detail");
+    detail.setAttribute("aria-live","polite");
+    function select(item) {
+      items.forEach(function (other) { other.button.setAttribute("aria-pressed",String(other === item)); });
+      detail.innerHTML = "";
+      add(detail,"h4",item.place || "Geboorteplaats onbekend");
+      var list = add(detail,"ul","","people");
+      item.people.forEach(function (person) { anchor(add(list,"li"),person.name,person.id); });
+      if (item.place) {
+        var link = add(detail,"a","Zoek " + item.place + " op OpenStreetMap");
+        link.href = "https://www.openstreetmap.org/search?query=" + encodeURIComponent(item.place);
+      }
+    }
+    // Verdeel steeds langs de langste zijde. Oppervlakte blijft evenredig met het aantal personen.
+    function partition(items, weight, x, y, w, h) {
+      if (items.length === 1) {
+        var item = items[0], count = item.people.length;
+        var name = item.place || "Onbekend";
+        var button = item.button = add(map,"button","",item.place ? "geo-tile" : "geo-tile missing");
+        button.type = "button";
+        button.style.left = x+"%"; button.style.top = y+"%";
+        button.style.width = w+"%"; button.style.height = h+"%";
+        add(button,"strong",name);
+        add(button,"span",count + (count === 1 ? " persoon" : " personen"));
+        button.setAttribute("aria-label",name + ", " + count + " van " + total + " personen");
+        button.onclick = function () { select(item); };
+        return;
+      }
+      var cut = 1, part = items[0].people.length;
+      while (cut < items.length-1 && Math.abs(2*(part+items[cut].people.length)-weight) < Math.abs(2*part-weight)) {
+        part += items[cut++].people.length;
+      }
+      var fraction = part / weight, horizontal = w * map.clientWidth >= h * map.clientHeight;
+      var dw = horizontal ? w*fraction : w, dh = horizontal ? h : h*fraction;
+      partition(items.slice(0,cut),part,x,y,dw,dh);
+      partition(items.slice(cut),weight-part,horizontal ? x+dw : x,horizontal ? y : y+dh,horizontal ? w-dw : w,horizontal ? h : h-dh);
+    }
+    partition(items,total,0,0,100,100);
+    select(items.filter(function (item) { return item.place; })[0] || items[0]);
+  }
+
+  /** Verken een voorouder als nieuw middelpunt, binnen de geopende persoonskaart. */
+  function exploreFan(box, root) {
+    var trail = [root];
+    var tools = add(box, "div", "", "fan-tools");
+    function chooser(label, options, initial) {
+      var select = add(add(tools, "label", label + " "), "select");
+      select.setAttribute("aria-label", label);
+      options.forEach(function (item) { add(select, "option", item[1]).value = item[0]; });
+      select.value = initial;
+      select.onchange = function () { draw(false); };
+      return select;
+    }
+    var shape = chooser("Vorm", [["half","Halve waaier"],["full","Hele cirkel"]], "half");
+    var depth = chooser("Generaties", [["3","3"],["4","4"],["5","5"]], "4");
+    var back = add(tools, "button", "Eén stap terug");
+    var reset = add(tools, "button", "Terug naar " + root.name);
+    back.type = reset.type = "button";
+    back.onclick = function () { trail.pop(); draw(true); };
+    reset.onclick = function () { trail = [root]; draw(true); };
+    var content = add(box, "div", "", "fan-content");
+    function visit(person) {
+      var pos = trail.indexOf(person);
+      if (pos >= 0) trail.length = pos + 1;
+      else trail.push(person);
+      draw(true);
+    }
+    function draw(moveFocus) {
+      var person = trail[trail.length - 1], generations = Number(depth.value);
+      var slots = pedigreeSlots(person, generations), half = shape.value === "half";
+      content.innerHTML = "";
+      back.hidden = reset.hidden = trail.length === 1;
+      var heading = add(content, "h3", "Voorouders van " + person.name);
+      if (moveFocus) { heading.tabIndex = -1; heading.focus(); }
+      anchor(content, "Open levensloop van " + person.name, person.id + "/leven");
+      if (slots.length === 2) { empty(content, "Geen voorouders opgenomen."); return; }
+      add(content, "p", "Kies een vak of naam om de waaier vanuit die voorouder te bekijken.");
+      var layout = add(content, "div", "", "fan-layout");
+      var svg = document.createElementNS && svgEl("svg", {viewBox:half ? "0 0 400 233" : "0 0 400 400", "class":"explore-fan","aria-label":"Voorouderwaaier van " + person.name});
+      if (svg) layout.appendChild(svg);
+      var legend = add(layout, "div", "", "fan-key");
+      var groups = ["Ouders","Grootouders","Overgrootouders","Betovergrootouders"];
+      for (var level = 1; level < generations; level++) {
+        var count = Math.pow(2, level), group;
+        group = null;
+        for (var j = 0; j < count; j++) {
+          var num = count + j, ancestor = slots[num];
+          if (ancestor) {
+            if (!group) { add(legend, "h4", groups[level - 1]); group = add(legend, "ul"); }
+            var button = add(add(group,"li"), "button", num + " · " + ancestor.name);
+            button.type = "button";
+            button.onclick = visit.bind(null, ancestor);
+          }
+          if (!svg) continue;
+          var span = half ? Math.PI : 2 * Math.PI;
+          var a = (half ? -Math.PI / 2 : 0) + j * span / count, b = a + span / count;
+          var band = 164 / (generations - 1), inner = 31 + (level - 1) * band, outer = inner + band;
+          var d = "M"+point(inner,a)+" L"+point(outer,a)+" A"+outer+","+outer+" 0 0 1 "+point(outer,b)+" L"+point(inner,b)+" A"+inner+","+inner+" 0 0 0 "+point(inner,a)+" Z";
+          var segment = svgEl("path", {d:d,"class":ancestor ? (j < count/2 ? "fan-paternal" : "fan-maternal") : "fan-empty"});
+          svg.appendChild(segment);
+          if (!ancestor) continue;
+          segment.onclick = visit.bind(null, ancestor);
+          var title = svgEl("title", {}); title.textContent = ancestor.name; segment.appendChild(title);
+          var xy = point((inner+outer)/2,(a+b)/2);
+          var label = svgEl("text", {x:xy[0],y:xy[1]+3,"text-anchor":"middle"});
+          label.textContent = num; svg.appendChild(label);
+        }
+      }
+      if (svg) {
+        svg.appendChild(svgEl("circle",{cx:200,cy:200,r:28}));
+        var center = svgEl("text",{x:200,y:204,"text-anchor":"middle","class":"fan-center"});
+        center.textContent = "1"; svg.appendChild(center);
+      }
+    }
+    draw(false);
+  }
+
+  /** Telt per generatie de bezette kwartierplaatsen. De kwartierdrager is geen voorouder. */
+  function pedigreeCoverage(box, person) {
+    var label = add(box, "label", "Aantal vooroudergeneraties ");
+    var select = add(label, "select");
+    [2,3,4,5,6].forEach(function(n){ add(select,"option",String(n)).value = n; });
+    select.value = "3";
+    var result = add(box,"div","","coverage");
+    result.setAttribute("aria-live","polite");
+    function percent(found,total){
+      return (100 * found / total).toLocaleString("nl-NL",{maximumFractionDigits:1}) + "%";
+    }
+    function refresh(){
+      result.innerHTML = "";
+      var depth = Number(select.value), slots = pedigreeSlots(person, depth + 1);
+      var possible = Math.pow(2,depth + 1) - 2;
+      var occupied = slots.slice(2).filter(Boolean).length;
+      add(result,"h3",percent(occupied,possible) + " van de kwartierplaatsen bezet");
+      add(result,"p",occupied + " van " + possible + " mogelijke plaatsen in deze export. Een voorouder die via twee takken terugkomt, telt op beide plaatsen mee.");
+      var labels = ["Ouders","Grootouders","Overgrootouders","Betovergrootouders","5e vooroudergeneratie","6e vooroudergeneratie"];
+      for(var g=1;g<=depth;g++){
+        var width = Math.pow(2,g), found = slots.slice(width,width*2).filter(Boolean).length;
+        var row = add(result,"div","","coverage-row");
+        add(row,"span",labels[g-1]); add(row,"strong",found+" / "+width+" · "+percent(found,width));
+        var track = add(row,"div","","coverage-track");
+        add(track,"i").style.width = (100*found/width)+"%";
+      }
+    }
+    select.onchange=refresh; refresh();
+  }
+  /** De subnavigatie gebruikt gewone hashlinks zodat bladwijzers en de terugknop werken. */
+  function pedigreeViews(box, person, mode) {
+    var modes = {waaier:"Waaier", tekst:"Tekst", blad:"Kwartierblad", geo:"Geo", bezetting:"Volledigheid"};
+    if (mode === "lijst") mode = "blad";
+    if (!Object.prototype.hasOwnProperty.call(modes, mode)) mode = "waaier";
+    var nav = add(box, "nav", "", "pedigree-views");
+    nav.setAttribute("aria-label", "Weergave van de kwartierstaat");
+    Object.keys(modes).forEach(function (key) {
+      var link = anchor(nav, modes[key], person.id + "/voorouders" + (key === "waaier" ? "" : "/" + key));
+      if (key === mode) link.setAttribute("aria-current", "page");
+    });
+    if (mode === "waaier") { exploreFan(box, person); return; }
+    if (mode === "bezetting") { pedigreeCoverage(box,person); return; }
+    var slots = pedigreeSlots(person);
+    if (mode === "blad") pedigreeSheet(box, slots);
+    if (mode === "tekst") pedigreeText(box, slots);
+    if (mode === "geo") {
+      add(box, "h3", "Geboorteplaatsen in deze kwartierstaat");
+      pedigreePlaces(box, slots);
+    }
+  }
   /** Voegt de beschikbare bron en notitie van een gebeurtenis toe. */
   function notes(parent,e){
     [["source","Bron"],["note","Notitie"]].forEach(function(pair){
-      if(has(e[pair[0]])){add(parent,"strong",pair[1]);rich(add(parent,"div","","transcript"),e[pair[0]]);}
+      if(has(e[pair[0]])){add(parent,"strong",pair[1]+": ");rich(add(parent,"div","","transcript"),e[pair[0]]);}
     });
   }
   /** Tekent de gesorteerde levensloop met ankers voor links naar afzonderlijke gebeurtenissen. */
@@ -378,30 +661,99 @@
     input.oninput=function(){placeQuery=input.value;refreshPlaces();};refreshPlaces();
   }
   var dashboardRows;
-  /** Berekent de overzichten voor het dashboard en opent het detail uit de gekozen route. */
-  function dashboard(parts){
+  /** Leest gedeelde cijfergegevens eenmaal uit de geëxporteerde kaarten. */
+  function dashboardData(){
     if(!dashboardRows){
       dashboardRows=ordered.map(function(p){
         var date=text(p.el,".birth .date");
         var years=date.match(/\b\d{3,4}\b/g);
         var year=years && years.length===1 && !/\b(voor|vóór|na|tussen|vanaf|tot)\b/i.test(date) ? Number(years[0]) : null;
-        return {p:p, year:year, period:year===null?"onbekend":String(Math.floor(year/100)*100),
+        var sex=p.el.getAttribute("data-sex");
+        return {p:p, sex:sex==="M" || sex==="V" ? sex : "O", year:year, period:year===null?"onbekend":String(Math.floor(year/100)*100),
           place:text(p.el,".birth .place"), surname:text(p.el,".surname"),
           sourced:all(p.el,".entry .source").some(has)};
       });
     }
+    return dashboardRows;
+  }
+  /** Toont alleen exacte geboorten en overlijdens op de lokale kalenderdag van de bezoeker. */
+  function homePage() {
+    var today = new Date(), day = today.getDate(), month = today.getMonth();
+    var title = text(library, ".tree-title").replace(/\.aldf$/i, "") || "Familieatlas";
+    var owner = text(library, ".tree-owner");
+    var hero = add(main, "div", "", "hero home-intro");
+    add(hero, "h1", title);
+    document.title = title + " | Start";
+    if (owner) add(hero, "p", "Deze stamboom wordt onderhouden door " + owner + ".");
+    var browse = add(hero, "div", "", "home-browse");
+    anchor(browse, "Zoek een familienaam", "register");
+    if (openingPerson) anchor(browse, "Begin bij " + openingPerson.name, openingPerson.id);
+    var grid = add(main, "div", "", "home-grid");
+    var calendar = panel(grid, "home-day", "Op deze dag · " + day + " " + months[month]);
+    var matches = [], names = Object.create(null), towns = Object.create(null);
+    var sourced = 0, first = Infinity, last = -Infinity;
+    dashboardData().forEach(function (r) {
+      var person = r.p;
+      if (r.surname) names[r.surname] = true;
+      if (r.place) towns[r.place] = true;
+      if (r.sourced) sourced++;
+      if (r.year !== null) { first = Math.min(first,r.year); last = Math.max(last,r.year); }
+      [".birth", ".death"].forEach(function (type) {
+        var date = text(person.el, type + " .date").toLowerCase();
+        var m = /^(\d{1,2}) (\S+) (\d{3,4})$/.exec(date);
+        var numeric = /^(\d{1,2})([-/.])(\d{1,2})\2(\d{3,4})$/.exec(date);
+        var year;
+        if (m && +m[1] === day && m[2] === months[month]) year = +m[3];
+        if (numeric && +numeric[1] === day && +numeric[3] === month + 1) year = +numeric[4];
+        if (year && year < today.getFullYear()) matches.push({year:year, person:person, birth:type === ".birth"});
+      });
+    });
+    matches.sort(function(a,b){ return a.year - b.year || a.person.name.localeCompare(b.person.name,"nl"); });
+    if (!matches.length) empty(calendar, "Voor deze dag zijn geen geboorten of overlijdens met een exacte datum opgenomen.");
+    else {
+      var list = add(calendar, "ul", "", "home-events");
+      matches.slice(0,5).forEach(function (e) {
+        var row = add(list, "li");
+        add(row, "strong", String(e.year));
+        row.appendChild(document.createTextNode(e.birth ? " · Geboorte van " : " · Overlijden van "));
+        anchor(row, e.person.name, e.person.id + "/leven");
+      });
+      if (matches.length > 5) add(calendar, "p", "5 van " + matches.length + " gebeurtenissen op deze dag.");
+    }
+    var stats = panel(grid, "home-stats", "De stamboom in cijfers");
+    var counts = add(stats, "div", "", "home-metrics");
+    function tile(label, value, route) {
+      var link = anchor(counts, "", "dashboard/alle/" + route);
+      add(link, "strong", String(value));
+      add(link, "span", label);
+    }
+    tile("Personen", ordered.length, "personen");
+    tile("Familienamen", Object.keys(names).length, "familienamen");
+    tile("Geboorteplaatsen", Object.keys(towns).length, "geboorteplaatsen");
+    tile("Kaarten met bron", sourced, "bron");
+    if (isFinite(first)) tile("Geboortejaren", first === last ? first : first + "–" + last, "tijd");
+    anchor(stats, "Bekijk het dashboard", "dashboard");
+  }
+  /** Berekent de overzichten voor het dashboard en opent het detail uit de gekozen route. */
+  function dashboard(parts){
+    var allRows = dashboardData();
     var periods=Object.create(null);
-    dashboardRows.forEach(function(r){periods[r.period]=true;});
+    allRows.forEach(function(r){periods[r.period]=true;});
     var period=periods[parts[1]]?parts[1]:"alle";
     var base="dashboard/"+period;
-    var rows=dashboardRows.filter(function(r){return period==="alle" || r.period===period;});
+    var rows=allRows.filter(function(r){return period==="alle" || r.period===period;});
     var names=Object.create(null), towns=Object.create(null), bins=Object.create(null);
     var sourced=0, dated=0, step=period==="alle"?100:10;
     function count(map,key){if(key)map[key]=(map[key] || 0)+1;}
     rows.forEach(function(r){
       count(names,r.surname);count(towns,r.place);
       if(r.sourced)sourced++;
-      if(r.year!==null){dated++;count(bins,String(Math.floor(r.year/step)*step));}
+      if(r.year!==null){
+        dated++;
+        var key=String(Math.floor(r.year/step)*step);
+        var bin=bins[key] || (bins[key]={M:0,V:0,O:0,total:0});
+        bin[r.sex]++;bin.total++;
+      }
     });
     document.title="Dashboard | Familieatlas";
     var hero=add(main,"div","","hero dash-intro");
@@ -432,22 +784,68 @@
     var time=panel(grid,"dash-tijd","Geboorten door de tijd");
     add(time,"p",dated+" van "+rows.length+" personen met een bruikbaar geboortejaar. Een schatting telt mee in het opgegeven jaar.","dash-caption");
     var keys=Object.keys(bins).sort(function(a,b){return a-b;});
+    function distribution(bin){
+      return "Man " + bin.M + " · Vrouw " + bin.V + " · Onbekend " + bin.O;
+    }
+    function shares(bin){
+      return [["M","Man"],["V","Vrouw"],["O","Onbekend"]].map(function(pair){
+        return pair[1]+" "+(100*bin[pair[0]]/bin.total).toLocaleString("nl-NL",{maximumFractionDigits:1})+"%";
+      }).join(" · ");
+    }
     if(keys.length){
+      var legend=add(time,"div","","dash-legend");
+      [["M","Man"],["V","Vrouw"],["O","Onbekend"]].forEach(function(item){
+        add(legend,"span",item[1],"key-"+item[0]);
+      });
+      var control=add(time,"label","Schaal ","chart-scale"), scale=add(control,"select");
+      add(scale,"option","Aantal personen").value="aantal";
+      add(scale,"option","Verdeling per periode (%)").value="aandeel";
       var chart=add(time,"div","","dash-chart");
-      var tallest=Math.max.apply(null,keys.map(function(k){return bins[k];}));
-      for(var start=+keys[0];start<=+keys[keys.length-1];start+=step){
-        var amount=bins[start] || 0, range=start+"–"+(start+step-1);
-        var bar=amount?anchor(chart,"",base+"/jaren/"+start):add(chart,"div");
-        bar.title=range+" · "+amount+" personen";
-        if(amount)bar.setAttribute("aria-label",bar.title);
-        add(bar,"b",String(amount));add(bar,"i").style.height=(amount?Math.max(3,86*amount/tallest):0)+"px";
-        add(bar,"span",range);
+      var readout=add(time,"p","","dash-caption");
+      function showBar(){
+        readout.textContent=this.getAttribute("aria-label");
       }
+      function drawBars(){
+        readout.textContent="";
+        chart.innerHTML="";
+        var relative=scale.value==="aandeel";
+        var tallest=Math.max.apply(null,keys.map(function(k){return bins[k].total;}));
+        for(var start=+keys[0];start<=+keys[keys.length-1];start+=step){
+          var bin=bins[start] || {M:0,V:0,O:0,total:0};
+          var amount=bin.total, range=start+"–"+(start+step-1);
+          var bar=amount?anchor(chart,"",base+"/jaren/"+start):add(chart,"div");
+          if(amount){
+            bar.setAttribute("aria-label",range+" · "+amount+" personen · "+(relative ? shares(bin) : distribution(bin)));
+            bar.onfocus=bar.onmouseenter=showBar;
+          }
+          add(bar,"b",String(amount));
+          var stack=add(bar,"i","","dash-stack");
+          stack.style.height=(amount ? (relative ? 86 : 86*amount/tallest) : 0)+"px";
+          ["M","V","O"].forEach(function(sex){
+            if(bin[sex])add(stack,"b","","segment-"+sex).style.height=(100*bin[sex]/amount)+"%";
+          });
+          add(bar,"span",range);
+        }
+      }
+      scale.onchange=drawBars;
+      drawBars();
     }
     ranking(names,"Meest voorkomende familienamen","naam");ranking(towns,"Meest vermelde geboorteplaatsen","plaats");
     var kind=parts[2], key="";
     try {key=decodeURIComponent(parts[3] || "");}catch(ignore){}
     var title, matches;
+    if(kind==="tijd") return time;
+    if(kind==="familienamen" || kind==="geboorteplaatsen"){
+      var byName = kind==="familienamen", map = byName ? names : towns;
+      var overview = panel(grid,"dash-selectie",byName ? "Alle familienamen" : "Alle geboorteplaatsen");
+      anchor(overview,"Sluit selectie",base);
+      var entries = add(overview,"ul","","people");
+      ranked(map).forEach(function(value){
+        anchor(add(entries,"li"),value+" · "+map[value],base+(byName ? "/naam/" : "/plaats/")+encodeURIComponent(value));
+      });
+      if(!entries.firstChild)empty(overview,"Geen vermeldingen in deze selectie.");
+      return overview;
+    }
     if(kind==="personen"){title="Personen in deze selectie";matches=rows;}
     if(kind==="bron"){title="Personen met een bron bij een vastgelegd feit";matches=rows.filter(function(r){return r.sourced;});}
     if(kind==="naam" && names[key]){title="Familienaam "+key;matches=rows.filter(function(r){return r.surname===key;});}
@@ -458,6 +856,7 @@
     }
     if(!matches)return;
     var detail=panel(grid,"dash-selectie",title);
+    if(kind==="jaren")add(detail,"p",distribution(bins[key])+" ("+shares(bins[key])+")");
     anchor(detail,"Sluit selectie",base);
     if(kind==="plaats")anchor(detail,"Bekijk deze plaats in het plaatsenregister","plaatsen/"+encodeURIComponent(key));
     var list=add(detail,"ul","","people"), next=0, more=add(detail,"button","Toon meer personen");
@@ -724,11 +1123,13 @@
     if(routeObserver){routeObserver.disconnect();routeObserver=null;}
     redrawRoute=null;
     var parts=location.hash.slice(1).split("/"),p=people[parts[0]];
-    if (!parts[0]) p = openingPerson;
+    var openHome = parts[0] === "start" || (!parts[0] && main.getAttribute("data-opening") === "3");
+    if (!parts[0] && !openHome) p = openingPerson;
     main.innerHTML="";
     if(!p){
       var detail;
-      if(parts[0]==="dashboard")detail=dashboard(parts);
+      if(openHome)homePage();
+      else if(parts[0]==="dashboard")detail=dashboard(parts);
       else if(parts[0]==="plaatsen")places(parts[1]);else register();
       mailLink(main.querySelector(".hero"),null);
       if(detail){detail.setAttribute("tabindex","-1");detail.focus();detail.scrollIntoView();}
@@ -748,7 +1149,7 @@
     mailLink(hero,p);
     if (!origin) origin = p;
     originControls(hero, p);
-    var tabs={leven:"Levensloop",familie:"Familie",bronnen:"Bronnen en notities",voorouders:"Kwartiercirkel"};
+    var tabs={leven:"Levensloop",familie:"Familie",bronnen:"Bronnen en notities",voorouders:"Kwartierstaat"};
     tabs.verwantschap="Verwantschap";
     tabs.lijnen="Familielijnen";
     if(photos.length)tabs.beelden="Beeldmateriaal ("+photos.length+")";
@@ -765,8 +1166,13 @@
     if(active==="leven")life(panel(dossier,"leven","Levensloop"),p,list);
     if(active==="familie" || (active==="leven" && (groups.length || p.el.querySelector(".parents a"))))
       family(panel(dossier,"familie","Directe familie"),p,groups,active==="familie");
-    if(active==="voorouders" || (active==="leven" && p.el.querySelector(".parents a")))
-      ancestors(panel(dossier,"voorouders","Kwartiercirkel"),p);
+    if(active==="voorouders"){
+      pedigreeViews(panel(dossier,"voorouders","Kwartierstaat van " + p.name),p,parts[2]);
+    } else if(active==="leven" && p.el.querySelector(".parents a")){
+      var preview=panel(dossier,"voorouders","Kwartiercirkel");
+      anchor(preview,"Open de kwartierstaat",p.id+"/voorouders","sheet-switch");
+      ancestors(preview,p);
+    }
     if(active==="bronnen")sources(panel(dossier,"bronnen","Bronnen en notities"),p,list);
     var target=active==="leven" && /^\d+$/.test(parts[2]) && document.getElementById("event-"+parts[2]);
     if(target){

@@ -1,45 +1,659 @@
 <!doctype html>
-<html lang="nl"><head><meta charset="utf-8"><meta http-equiv="X-UA-Compatible" content="IE=edge"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Familieatlas</title><link rel="stylesheet" href="atlas.css"></head>
-<body><header><strong>Familieatlas</strong><a href="#register">Namenregister</a></header>
-<main id="atlas" data-start="p5"></main><div id="bibliotheek"><h1 id="register">Namenregister</h1><ul><li><a href="#p1">Anna Rietveld</a></li><li><a href="#p2">Sjoerd Rietveld</a></li><li><a href="#p3">Lena Veenstra</a></li><li><a href="#p4">Martijn Brugman</a></li><li><a href="#p5">Eva Brugman</a></li><li><a href="#p6">Pieter Kade</a></li><li><a href="#p7">Ida Rietveld</a></li></ul><div class="record" id="p1"><h2 class="name">Anna Rietveld</h2><a class="media-ref" href="beelden/geboorte.jpg">Geboorteregister van Anna (fictief)</a><a class="media-ref" href="beelden/huwelijk.jpg">Huwelijksregister van Anna en Martijn (fictief)</a><span class="surname">Rietveld</span>
-<div class="personal-note">Volgens de familie werkte Anna vanuit huis. Deze herinnering is als persoonsnotitie vastgelegd.</div>
-<div class="entry birth"><span class="date">12 mei 1872</span><h3>Geboorte</h3><span class="place">Birdaard</span><div class="source">Geboorteregister, akte 24 (fictief voorbeeld).</div></div>
-<div class="entry "><span class="date">18 juli 1895</span><h3>Huwelijk met Martijn Brugman</h3><span class="place">Dokkum</span><div class="source">Huwelijksregister, akte 31.</div></div>
-<div class="entry "><span class="date">18 juli 1895</span><h3>Naaister</h3><span class="place">Dokkum</span><div class="source">Huwelijksregister, akte 31. Het beroep staat bij de gegevens van de bruid.</div></div>
-<div class="entry "><span class="date">1911</span><h3>Huwelijk met Pieter Kade</h3><span class="place">Leeuwarden</span><div class="source">Huwelijksregister, akte 46.</div></div>
-<div class="entry death"><span class="date">1948</span><h3>Overlijden</h3><span class="place">Leeuwarden</span><div class="source"></div></div>
-<div class="parents"><a class="father" href="#p2">Sjoerd Rietveld</a><a class="mother" href="#p3">Lena Veenstra</a></div>
-<div class="household"><a class="partner" href="#p4">Martijn Brugman</a><a class="child" href="#p5">Eva Brugman</a></div>
-<div class="household"><a class="partner" href="#p6">Pieter Kade</a></div>
-<div class="all-children"></div></div>
-<div class="record" id="p2"><h2 class="name">Sjoerd Rietveld</h2><span class="surname">Rietveld</span>
-<div class="entry birth"><span class="date">omstreeks 1840</span><h3>Geboorte</h3><span class="place"></span><div class="source"></div></div>
-<div class="parents"><a class="mother" href="#p7">Ida Rietveld</a></div>
-<div class="household"><a class="partner" href="#p3">Lena Veenstra</a><a class="child" href="#p1">Anna Rietveld</a></div>
-<div class="all-children"></div></div>
-<div class="record" id="p3"><h2 class="name">Lena Veenstra</h2><span class="surname">Veenstra</span>
-<div class="entry birth"><span class="date">1846</span><h3>Geboorte</h3><span class="place"></span><div class="source"></div></div>
-<div class="parents"></div>
-<div class="household"><a class="partner" href="#p2">Sjoerd Rietveld</a><a class="child" href="#p1">Anna Rietveld</a></div>
-<div class="all-children"></div></div>
-<div class="record" id="p4"><h2 class="name">Martijn Brugman</h2><span class="surname">Brugman</span>
-<div class="entry birth"><span class="date">1868</span><h3>Geboorte</h3><span class="place"></span><div class="source"></div></div>
-<div class="parents"></div>
-<div class="household"><a class="partner" href="#p1">Anna Rietveld</a><a class="child" href="#p5">Eva Brugman</a></div>
-<div class="all-children"></div></div>
-<div class="record" id="p5"><h2 class="name">Eva Brugman</h2><span class="surname">Brugman</span>
-<div class="entry birth"><span class="date">1898</span><h3>Geboorte</h3><span class="place"></span><div class="source"></div></div>
-<div class="parents"><a class="father" href="#p4">Martijn Brugman</a><a class="mother" href="#p1">Anna Rietveld</a></div>
-<div class="all-children"></div></div>
-<div class="record" id="p6"><h2 class="name">Pieter Kade</h2><span class="surname">Kade</span>
-<div class="entry birth"><span class="date">1873</span><h3>Geboorte</h3><span class="place"></span><div class="source"></div></div>
-<div class="parents"></div>
-<div class="household"><a class="partner" href="#p1">Anna Rietveld</a></div>
-<div class="all-children"></div></div>
-<div class="record" id="p7"><h2 class="name">Ida Rietveld</h2><span class="surname">Rietveld</span>
-<div class="entry birth"><span class="date">omstreeks 1815</span><h3>Geboorte</h3><span class="place"></span><div class="source"></div></div>
-<div class="parents"></div>
-<div class="all-children"><a class="child" href="#p2">Sjoerd Rietveld</a></div></div></div>
-<footer>Voorbeeldfamilie &middot; Alle personen en akten zijn fictief.<div class="publisher">Fictief contactadres voor deze demonstratie &middot; <a id="beheerder-mail" href="mailto:familieatlas@example.invalid">familieatlas@example.invalid</a></div></footer>
-<script src="atlas.js"></script></body></html>
+<html lang="nl">
+  <head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Familieatlas</title>
+    <link rel="stylesheet" href="atlas.css">
+  </head>
+  <body>
+    <header>
+      <strong>Familieatlas</strong>
+      <a href="#register">Namenregister</a>
+    </header>
+    <main id="atlas" data-start="p5" data-opening="3"></main>
+    <div id="bibliotheek">
+      <div hidden>
+        <span class="tree-title">Stamboom Rietveld en Brugman</span>
+        <span class="tree-owner">Redactie van de fictieve proeffamilie</span>
+      </div>
+      <h1 id="register">Namenregister</h1>
+      <ul>
+        <li>
+          <a href="#p1">Anna Rietveld</a>
+        </li>
+        <li>
+          <a href="#p2">Sjoerd Rietveld</a>
+        </li>
+        <li>
+          <a href="#p3">Lena Veenstra</a>
+        </li>
+        <li>
+          <a href="#p4">Martijn Brugman</a>
+        </li>
+        <li>
+          <a href="#p5">Eva Brugman</a>
+        </li>
+        <li>
+          <a href="#p6">Pieter Kade</a>
+        </li>
+        <li>
+          <a href="#p7">Ida Rietveld</a>
+        </li>
+        <li>
+          <a href="#p9">Harmen Brugman</a>
+        </li>
+        <li>
+          <a href="#p10">Janna Postma</a>
+        </li>
+        <li>
+          <a href="#p11">Wiebe Brugman</a>
+        </li>
+        <li>
+          <a href="#p12">Trijntje Bakker</a>
+        </li>
+        <li>
+          <a href="#p13">Fedde Postma</a>
+        </li>
+        <li>
+          <a href="#p14">Aaltje Visser</a>
+        </li>
+        <li>
+          <a href="#p15">Hendrik Veenstra</a>
+        </li>
+        <li>
+          <a href="#p16">Antje Wiersma</a>
+        </li>
+        <li>
+          <a href="#p17">Jan Rietveld</a>
+        </li>
+        <li>
+          <a href="#p18">Lijsbeth Deinum</a>
+        </li>
+        <li>
+          <a href="#p19">Poul Brugman</a>
+        </li>
+        <li>
+          <a href="#p20">Maaike Smit</a>
+        </li>
+        <li>
+          <a href="#p21">Jelte Bakker</a>
+        </li>
+        <li>
+          <a href="#p22">Froukje Terpstra</a>
+        </li>
+        <li>
+          <a href="#p23">Roos Brugman</a>
+        </li>
+        <li>
+          <a href="#p24">Simon Bos</a>
+        </li>
+        <li>
+          <a href="#p25">Lena Bos</a>
+        </li>
+        <li>
+          <a href="#p26">A. Bakker</a>
+        </li>
+      </ul>
+      <div class="record" id="p1" data-sex="V">
+        <h2 class="name">Anna Rietveld</h2>
+        <a class="media-ref" href="beelden/geboorte.jpg">Geboorteregister van Anna (fictief)</a>
+        <a class="media-ref" href="beelden/huwelijk.jpg">Huwelijksregister van Anna en Martijn (fictief)</a>
+        <span class="surname">Rietveld</span>
+        <div class="personal-note">Volgens de familie werkte Anna vanuit huis. Deze herinnering is als persoonsnotitie vastgelegd.</div>
+        <div class="entry birth">
+          <span class="date">12 mei 1872</span>
+          <h3>Geboorte</h3>
+          <span class="place">Birdaard</span>
+          <div class="source">Geboorteregister, akte 24 (fictief voorbeeld).</div>
+        </div>
+        <div class="entry ">
+          <span class="date">18 juli 1895</span>
+          <h3>Huwelijk met Martijn Brugman</h3>
+          <span class="place">Dokkum</span>
+          <div class="source">Huwelijksregister, akte 31.</div>
+        </div>
+        <div class="entry ">
+          <span class="date">18 juli 1895</span>
+          <h3>Naaister</h3>
+          <span class="place">Dokkum</span>
+          <div class="source">Huwelijksregister, akte 31. Het beroep staat bij de gegevens van de bruid.</div>
+        </div>
+        <div class="entry ">
+          <span class="date">1911</span>
+          <h3>Huwelijk met Pieter Kade</h3>
+          <span class="place">Leeuwarden</span>
+          <div class="source">Huwelijksregister, akte 46.</div>
+        </div>
+        <div class="entry death">
+          <span class="date">1948</span>
+          <h3>Overlijden</h3>
+          <span class="place">Leeuwarden</span>
+          <div class="source"></div>
+        </div>
+        <div class="parents">
+          <a class="father" href="#p2">Sjoerd Rietveld</a>
+          <a class="mother" href="#p3">Lena Veenstra</a>
+        </div>
+        <div class="household">
+          <a class="partner" href="#p4">Martijn Brugman</a>
+          <a class="child" href="#p5">Eva Brugman</a>
+          <a href="#p23" class="child">Roos Brugman</a>
+        </div>
+        <div class="household">
+          <a class="partner" href="#p6">Pieter Kade</a>
+        </div>
+        <div class="all-children"></div>
+      </div>
+      <div class="record" id="p2" data-sex="M">
+        <h2 class="name">Sjoerd Rietveld</h2>
+        <span class="surname">Rietveld</span>
+        <div class="entry birth">
+          <span class="date">omstreeks 1840</span>
+          <h3>Geboorte</h3>
+          <span class="place">Birdaard</span>
+          <div class="source"></div>
+        </div>
+        <div class="parents">
+          <a class="mother" href="#p7">Ida Rietveld</a>
+        </div>
+        <div class="household">
+          <a class="partner" href="#p3">Lena Veenstra</a>
+          <a class="child" href="#p1">Anna Rietveld</a>
+        </div>
+        <div class="all-children"></div>
+      </div>
+      <div class="record" id="p3" data-sex="V">
+        <h2 class="name">Lena Veenstra</h2>
+        <span class="surname">Veenstra</span>
+        <div class="entry birth">
+          <span class="date">1846</span>
+          <h3>Geboorte</h3>
+          <span class="place">Birdaard</span>
+          <div class="source"></div>
+        </div>
+        <div class="parents">
+          <a href="#p15" class="father">Hendrik Veenstra</a>
+          <a href="#p16" class="mother">Antje Wiersma</a>
+        </div>
+        <div class="household">
+          <a class="partner" href="#p2">Sjoerd Rietveld</a>
+          <a class="child" href="#p1">Anna Rietveld</a>
+        </div>
+        <div class="all-children"></div>
+      </div>
+      <div class="record" id="p4" data-sex="M">
+        <h2 class="name">Martijn Brugman</h2>
+        <span class="surname">Brugman</span>
+        <div class="entry birth">
+          <span class="date">1868</span>
+          <h3>Geboorte</h3>
+          <span class="place">Dokkum</span>
+          <div class="source"></div>
+        </div>
+        <div class="parents">
+          <a href="#p9" class="father">Harmen Brugman</a>
+          <a href="#p10" class="mother">Janna Postma</a>
+        </div>
+        <div class="household">
+          <a class="partner" href="#p1">Anna Rietveld</a>
+          <a class="child" href="#p5">Eva Brugman</a>
+          <a href="#p23" class="child">Roos Brugman</a>
+        </div>
+        <div class="all-children"></div>
+      </div>
+      <div class="record" id="p5" data-sex="V">
+        <h2 class="name">Eva Brugman</h2>
+        <span class="surname">Brugman</span>
+        <div class="entry birth">
+          <span class="date">1898</span>
+          <h3>Geboorte</h3>
+          <span class="place">Dokkum</span>
+          <div class="source"></div>
+        </div>
+        <div class="parents">
+          <a class="father" href="#p4">Martijn Brugman</a>
+          <a class="mother" href="#p1">Anna Rietveld</a>
+        </div>
+        <div class="all-children"></div>
+        <div data-relation="Huwelijk" class="household">
+          <a href="#p24" class="partner">Simon Bos</a>
+          <a href="#p25" class="child">Lena Bos</a>
+        </div>
+        <div class="entry " data-peer="p24">
+          <span class="date">1921</span>
+          <h3>Huwelijk met Simon Bos</h3>
+          <span class="place">Groningen</span>
+        </div>
+        <div class="entry ">
+          <span class="date">1916</span>
+          <h3>Opleiding</h3>
+          <span class="place">Kweekschool in Leeuwarden</span>
+          <div class="source">Fictief voorbeeld · Getuigschrift in het proefarchief</div>
+        </div>
+        <div class="entry ">
+          <span class="date">1919</span>
+          <h3>Beroep</h3>
+          <span class="place">Onderwijzeres</span>
+          <div class="source">Fictief voorbeeld · Personeelsregister van de voorbeeldschool</div>
+        </div>
+        <div class="entry death">
+          <span class="date">1971</span>
+          <h3>Overlijden</h3>
+          <span class="place">Groningen</span>
+        </div>
+        <div class="personal-note">Eva bewaarde haar eerste lesrooster tussen de bladen van een leesboek. Dit detail is bedacht voor de demonstratie van persoonsnotities.</div>
+      </div>
+      <div class="record" id="p6" data-sex="M">
+        <h2 class="name">Pieter Kade</h2>
+        <span class="surname">Kade</span>
+        <div class="entry birth">
+          <span class="date">1873</span>
+          <h3>Geboorte</h3>
+          <span class="place">Leeuwarden</span>
+          <div class="source"></div>
+        </div>
+        <div class="parents"></div>
+        <div class="household">
+          <a class="partner" href="#p1">Anna Rietveld</a>
+        </div>
+        <div class="all-children"></div>
+      </div>
+      <div class="record" id="p7" data-sex="V">
+        <h2 class="name">Ida Rietveld</h2>
+        <span class="surname">Rietveld</span>
+        <div class="entry birth">
+          <span class="date">omstreeks 1815</span>
+          <h3>Geboorte</h3>
+          <span class="place">Birdaard</span>
+          <div class="source"></div>
+        </div>
+        <div class="parents">
+          <a href="#p17" class="father">Jan Rietveld</a>
+          <a href="#p18" class="mother">Lijsbeth Deinum</a>
+        </div>
+        <div class="all-children">
+          <a class="child" href="#p2">Sjoerd Rietveld</a>
+        </div>
+      </div>
+      <div id="p9" data-sex="M" class="record">
+        <h2 class="name">Harmen Brugman</h2>
+        <span class="surname">Brugman</span>
+        <div class="entry birth">
+          <span class="date">1 januari 1838</span>
+          <h3>Geboorte</h3>
+          <span class="place">Dokkum</span>
+          <div class="source">Fictief voorbeeld · Geboorteregister, proefakte 9</div>
+        </div>
+        <div class="parents">
+          <a href="#p11" class="father">Wiebe Brugman</a>
+          <a href="#p12" class="mother">Trijntje Bakker</a>
+        </div>
+        <div class="all-children"></div>
+        <div data-relation="Huwelijk" class="household">
+          <a href="#p10" class="partner">Janna Postma</a>
+          <a href="#p4" class="child">Martijn Brugman</a>
+        </div>
+        <div class="entry " data-peer="p10">
+          <span class="date">1865</span>
+          <h3>Huwelijk met Janna Postma</h3>
+          <span class="place">Dokkum</span>
+        </div>
+        <div class="entry ">
+          <span class="date">1862</span>
+          <h3>Beroep</h3>
+          <span class="place">Scheepstimmerman</span>
+          <div class="source">Fictief voorbeeld · Werkboek van de werf, blad 6</div>
+        </div>
+      </div>
+      <div id="p10" data-sex="V" class="record">
+        <h2 class="name">Janna Postma</h2>
+        <span class="surname">Postma</span>
+        <div class="entry birth">
+          <span class="date">22 oktober 1842</span>
+          <h3>Geboorte</h3>
+          <span class="place">Holwerd</span>
+          <div class="source">Fictief voorbeeld · Geboorteregister, proefakte 10</div>
+        </div>
+        <div class="parents">
+          <a href="#p13" class="father">Fedde Postma</a>
+          <a href="#p14" class="mother">Aaltje Visser</a>
+        </div>
+        <div class="all-children"></div>
+        <div data-relation="Huwelijk" class="household">
+          <a href="#p9" class="partner">Harmen Brugman</a>
+          <a href="#p4" class="child">Martijn Brugman</a>
+        </div>
+        <div class="entry " data-peer="p9">
+          <span class="date">1865</span>
+          <h3>Huwelijk met Harmen Brugman</h3>
+          <span class="place">Dokkum</span>
+        </div>
+      </div>
+      <div id="p11" data-sex="M" class="record">
+        <h2 class="name">Wiebe Brugman</h2>
+        <span class="surname">Brugman</span>
+        <div class="entry birth">
+          <span class="date">1809</span>
+          <h3>Geboorte</h3>
+          <span class="place">Dokkum</span>
+        </div>
+        <div class="parents">
+          <a href="#p19" class="father">Poul Brugman</a>
+          <a href="#p20" class="mother">Maaike Smit</a>
+        </div>
+        <div class="all-children"></div>
+        <div data-relation="Huwelijk" class="household">
+          <a href="#p12" class="partner">Trijntje Bakker</a>
+          <a href="#p9" class="child">Harmen Brugman</a>
+        </div>
+        <div class="entry " data-peer="p12">
+          <span class="date">1836</span>
+          <h3>Huwelijk met Trijntje Bakker</h3>
+          <span class="place">Dokkum</span>
+        </div>
+      </div>
+      <div id="p12" data-sex="V" class="record">
+        <h2 class="name">Trijntje Bakker</h2>
+        <span class="surname">Bakker</span>
+        <div class="entry birth">
+          <span class="date">1813</span>
+          <h3>Geboorte</h3>
+          <span class="place">Dokkum</span>
+        </div>
+        <div class="parents">
+          <a href="#p21" class="father">Jelte Bakker</a>
+          <a href="#p22" class="mother">Froukje Terpstra</a>
+        </div>
+        <div class="all-children"></div>
+        <div data-relation="Huwelijk" class="household">
+          <a href="#p11" class="partner">Wiebe Brugman</a>
+          <a href="#p9" class="child">Harmen Brugman</a>
+        </div>
+        <div class="entry " data-peer="p11">
+          <span class="date">1836</span>
+          <h3>Huwelijk met Wiebe Brugman</h3>
+          <span class="place">Dokkum</span>
+        </div>
+      </div>
+      <div id="p13" data-sex="M" class="record">
+        <h2 class="name">Fedde Postma</h2>
+        <span class="surname">Postma</span>
+        <div class="entry birth">
+          <span class="date">1817</span>
+          <h3>Geboorte</h3>
+          <span class="place">Holwerd</span>
+        </div>
+        <div class="parents"></div>
+        <div class="all-children"></div>
+        <div data-relation="Huwelijk" class="household">
+          <a href="#p14" class="partner">Aaltje Visser</a>
+          <a href="#p10" class="child">Janna Postma</a>
+        </div>
+        <div class="entry " data-peer="p14">
+          <span class="date">1840</span>
+          <h3>Huwelijk met Aaltje Visser</h3>
+          <span class="place">Holwerd</span>
+        </div>
+      </div>
+      <div id="p14" data-sex="V" class="record">
+        <h2 class="name">Aaltje Visser</h2>
+        <span class="surname">Visser</span>
+        <div class="entry birth">
+          <span class="date">omstreeks 1820</span>
+          <h3>Geboorte</h3>
+          <span class="place">Harlingen</span>
+        </div>
+        <div class="parents"></div>
+        <div class="all-children"></div>
+        <div data-relation="Huwelijk" class="household">
+          <a href="#p13" class="partner">Fedde Postma</a>
+          <a href="#p10" class="child">Janna Postma</a>
+        </div>
+        <div class="entry " data-peer="p13">
+          <span class="date">1840</span>
+          <h3>Huwelijk met Fedde Postma</h3>
+          <span class="place">Holwerd</span>
+        </div>
+      </div>
+      <div id="p15" data-sex="M" class="record">
+        <h2 class="name">Hendrik Veenstra</h2>
+        <span class="surname">Veenstra</span>
+        <div class="entry birth">
+          <span class="date">1818</span>
+          <h3>Geboorte</h3>
+          <span class="place">Birdaard</span>
+          <div class="source">Fictief voorbeeld · Geboorteregister, proefakte 15</div>
+        </div>
+        <div class="parents"></div>
+        <div class="all-children"></div>
+        <div data-relation="Huwelijk" class="household">
+          <a href="#p16" class="partner">Antje Wiersma</a>
+          <a href="#p3" class="child">Lena Veenstra</a>
+        </div>
+        <div class="entry " data-peer="p16">
+          <span class="date">1844</span>
+          <h3>Huwelijk met Antje Wiersma</h3>
+          <span class="place">Birdaard</span>
+        </div>
+      </div>
+      <div id="p16" data-sex="V" class="record">
+        <h2 class="name">Antje Wiersma</h2>
+        <span class="surname">Wiersma</span>
+        <div class="entry birth">
+          <span class="date">1821</span>
+          <h3>Geboorte</h3>
+          <span class="place">Leeuwarden</span>
+        </div>
+        <div class="parents"></div>
+        <div class="all-children"></div>
+        <div data-relation="Huwelijk" class="household">
+          <a href="#p15" class="partner">Hendrik Veenstra</a>
+          <a href="#p3" class="child">Lena Veenstra</a>
+        </div>
+        <div class="entry " data-peer="p15">
+          <span class="date">1844</span>
+          <h3>Huwelijk met Hendrik Veenstra</h3>
+          <span class="place">Birdaard</span>
+        </div>
+      </div>
+      <div id="p17" data-sex="M" class="record">
+        <h2 class="name">Jan Rietveld</h2>
+        <span class="surname">Rietveld</span>
+        <div class="entry birth">
+          <span class="date">1787</span>
+          <h3>Geboorte</h3>
+          <span class="place">Birdaard</span>
+        </div>
+        <div class="parents"></div>
+        <div class="all-children"></div>
+        <div data-relation="Huwelijk" class="household">
+          <a href="#p18" class="partner">Lijsbeth Deinum</a>
+          <a href="#p7" class="child">Ida Rietveld</a>
+        </div>
+        <div class="entry " data-peer="p18">
+          <span class="date">1813</span>
+          <h3>Huwelijk met Lijsbeth Deinum</h3>
+          <span class="place">Birdaard</span>
+        </div>
+      </div>
+      <div id="p18" data-sex="V" class="record">
+        <h2 class="name">Lijsbeth Deinum</h2>
+        <span class="surname">Deinum</span>
+        <div class="entry birth">
+          <span class="date">1791</span>
+          <h3>Geboorte</h3>
+          <span class="place">Dokkum</span>
+        </div>
+        <div class="parents"></div>
+        <div class="all-children"></div>
+        <div data-relation="Huwelijk" class="household">
+          <a href="#p17" class="partner">Jan Rietveld</a>
+          <a href="#p7" class="child">Ida Rietveld</a>
+        </div>
+        <div class="entry " data-peer="p17">
+          <span class="date">1813</span>
+          <h3>Huwelijk met Jan Rietveld</h3>
+          <span class="place">Birdaard</span>
+        </div>
+      </div>
+      <div id="p19" data-sex="M" class="record">
+        <h2 class="name">Poul Brugman</h2>
+        <span class="surname">Brugman</span>
+        <div class="entry birth">
+          <span class="date">1779</span>
+          <h3>Geboorte</h3>
+          <span class="place">Dokkum</span>
+        </div>
+        <div class="parents"></div>
+        <div class="all-children"></div>
+        <div data-relation="Huwelijk" class="household">
+          <a href="#p20" class="partner">Maaike Smit</a>
+          <a href="#p11" class="child">Wiebe Brugman</a>
+        </div>
+        <div class="entry " data-peer="p20">
+          <span class="date">1806</span>
+          <h3>Huwelijk met Maaike Smit</h3>
+          <span class="place">Dokkum</span>
+        </div>
+      </div>
+      <div id="p20" data-sex="V" class="record">
+        <h2 class="name">Maaike Smit</h2>
+        <span class="surname">Smit</span>
+        <div class="entry birth">
+          <span class="date">1784</span>
+          <h3>Geboorte</h3>
+          <span class="place">Damwâld</span>
+        </div>
+        <div class="parents"></div>
+        <div class="all-children"></div>
+        <div data-relation="Huwelijk" class="household">
+          <a href="#p19" class="partner">Poul Brugman</a>
+          <a href="#p11" class="child">Wiebe Brugman</a>
+        </div>
+        <div class="entry " data-peer="p19">
+          <span class="date">1806</span>
+          <h3>Huwelijk met Poul Brugman</h3>
+          <span class="place">Dokkum</span>
+        </div>
+      </div>
+      <div id="p21" data-sex="M" class="record">
+        <h2 class="name">Jelte Bakker</h2>
+        <span class="surname">Bakker</span>
+        <div class="entry birth">
+          <span class="date">1786</span>
+          <h3>Geboorte</h3>
+          <span class="place">Harlingen</span>
+        </div>
+        <div class="parents"></div>
+        <div class="all-children"></div>
+        <div data-relation="Huwelijk" class="household">
+          <a href="#p22" class="partner">Froukje Terpstra</a>
+          <a href="#p12" class="child">Trijntje Bakker</a>
+          <a href="#p26" class="child">A. Bakker</a>
+        </div>
+        <div class="entry " data-peer="p22">
+          <span class="date">1811</span>
+          <h3>Huwelijk met Froukje Terpstra</h3>
+          <span class="place">Harlingen</span>
+        </div>
+      </div>
+      <div id="p22" data-sex="V" class="record">
+        <h2 class="name">Froukje Terpstra</h2>
+        <span class="surname">Terpstra</span>
+        <div class="entry birth">
+          <span class="date">1788</span>
+          <h3>Geboorte</h3>
+          <span class="place">Holwerd</span>
+        </div>
+        <div class="parents"></div>
+        <div class="all-children"></div>
+        <div data-relation="Huwelijk" class="household">
+          <a href="#p21" class="partner">Jelte Bakker</a>
+          <a href="#p12" class="child">Trijntje Bakker</a>
+          <a href="#p26" class="child">A. Bakker</a>
+        </div>
+        <div class="entry " data-peer="p21">
+          <span class="date">1811</span>
+          <h3>Huwelijk met Jelte Bakker</h3>
+          <span class="place">Harlingen</span>
+        </div>
+      </div>
+      <div id="p23" data-sex="V" class="record">
+        <h2 class="name">Roos Brugman</h2>
+        <span class="surname">Brugman</span>
+        <div class="entry birth">
+          <span class="date">4 juni 1901</span>
+          <h3>Geboorte</h3>
+          <span class="place">Dokkum</span>
+          <div class="source">Fictief voorbeeld · Geboorteregister, proefakte 23</div>
+        </div>
+        <div class="parents">
+          <a href="#p4" class="father">Martijn Brugman</a>
+          <a href="#p1" class="mother">Anna Rietveld</a>
+        </div>
+        <div class="all-children"></div>
+        <div class="entry ">
+          <span class="date">1926</span>
+          <h3>Beroep</h3>
+          <span class="place">Boekbinder</span>
+          <div class="source">Fictief voorbeeld · Werkplaatsboek, proefblad 3</div>
+        </div>
+      </div>
+      <div id="p24" data-sex="M" class="record">
+        <h2 class="name">Simon Bos</h2>
+        <span class="surname">Bos</span>
+        <div class="entry birth">
+          <span class="date">1895</span>
+          <h3>Geboorte</h3>
+          <span class="place">Groningen</span>
+        </div>
+        <div class="parents"></div>
+        <div class="all-children"></div>
+        <div data-relation="Huwelijk" class="household">
+          <a href="#p5" class="partner">Eva Brugman</a>
+          <a href="#p25" class="child">Lena Bos</a>
+        </div>
+        <div class="entry " data-peer="p5">
+          <span class="date">1921</span>
+          <h3>Huwelijk met Eva Brugman</h3>
+          <span class="place">Groningen</span>
+        </div>
+      </div>
+      <div id="p25" data-sex="V" class="record">
+        <h2 class="name">Lena Bos</h2>
+        <span class="surname">Bos</span>
+        <div class="entry birth">
+          <span class="date">1924</span>
+          <h3>Geboorte</h3>
+          <span class="place">Groningen</span>
+          <div class="source">Fictief voorbeeld · Geboorteregister, proefakte 25</div>
+        </div>
+        <div class="parents">
+          <a href="#p24" class="father">Simon Bos</a>
+          <a href="#p5" class="mother">Eva Brugman</a>
+        </div>
+        <div class="all-children"></div>
+      </div>
+      <div id="p26" data-sex="O" class="record">
+        <h2 class="name">A. Bakker</h2>
+        <span class="surname">Bakker</span>
+        <div class="entry birth">
+          <span class="date">1816</span>
+          <h3>Geboorte</h3>
+          <span class="place"></span>
+        </div>
+        <div class="parents">
+          <a href="#p21" class="father">Jelte Bakker</a>
+          <a href="#p22" class="mother">Froukje Terpstra</a>
+        </div>
+        <div class="all-children"></div>
+      </div>
+    </div>
+    <footer>Familieatlas 1.2 ? Alle personen en akten in dit voorbeeld zijn fictief.<div class="publisher">Fictief contactadres voor deze demonstratie · <a id="beheerder-mail" href="mailto:familieatlas@example.invalid">familieatlas@example.invalid</a>
+      </div>
+    </footer>
+    <script src="atlas.js"></script>
+  </body>
+</html>
