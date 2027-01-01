@@ -2,12 +2,12 @@
 
 Met Familieatlas maak je van je stamboom een website waarop familieleden zelf kunnen rondkijken. Ze kunnen een plaats in de levensloop aanklikken, een akte vergroten of uitzoeken hoe twee personen met elkaar verbonden zijn. De site werkt offline en op gewone webhosting.
 
-[Open de interactieve demo](https://rubenwoudsma.github.io/familieatlas/). Je begint bij Eva Brugman. Kies **Familielijnen** en daarna **Volg de moederlijn** om haar familie te verkennen. Je hebt hiervoor geen Aldfaer of download nodig.
+[Open de interactieve demo](https://rubenwoudsma.github.io/familieatlas/). De startpagina geeft toegang tot 25 fictieve personen. Open de kaart van Eva Brugman. Kies **Familielijnen** en daarna **Volg de moederlijn** om haar familie te verkennen. Je hebt hiervoor geen Aldfaer of download nodig.
 
 ## Testen met je eigen stamboom
 
-1. [Download Familieatlas 1.1 proef 1 voor Aldfaer (ZIP)](https://github.com/rubenwoudsma/familieatlas/releases/download/v1.1.0-proef.1/Familieatlas-1.1-proef-1.zip).
-2. Open **Downloads** in Windows Verkenner. Klik met rechts op **Familieatlas-1.1-proef-1.zip** en kies **Alles uitpakken**.
+1. [Download Familieatlas 1.2 voor Aldfaer (ZIP)](https://github.com/rubenwoudsma/familieatlas/releases/download/v1.2.0/Familieatlas-1.2.zip).
+2. Open **Downloads** in Windows Verkenner. Klik met rechts op **Familieatlas-1.2.zip** en kies **Alles uitpakken**.
 3. Kopieer de uitgepakte map **Familieatlas** als geheel naar de map waarin je je eigen Aldfaer-sjablonen bewaart. Je herkent de juiste map aan **Familieatlas.asj**, **atlas_openingsscherm.asjl**, **atlas.css** en **atlas.js**, die naast elkaar staan.
 4. Open je stamboom in Aldfaer en kies **Familieatlas** in het rapportvenster. Genereer de eerste proef in een lege uitvoermap. Open daarna **Familieatlas.html** om je website te bekijken.
 

@@ -1,5 +1,21 @@
 ﻿# Releaseoverzicht
 
+## 1.2
+
+- De online demo en het offline voorbeeld bevatten 25 fictieve personen. Eva’s kwartierstaat bestrijkt vijf generaties, met gezinnen in onder meer Dokkum, Birdaard en Holwerd.
+
+- Geo toont geboorteplaatsen als aanklikbare treemap. Op het dashboard wissel je tussen aantallen en procentuele verdeling per geboorteperiode.
+
+- Het onthouden van de startkeuze gebruikt relatieve bestandsnamen. In de interne viewer krijgen tabs en bronlabels tussenruimte en behouden fotominiaturen hun verhouding.
+
+- Aanklikbare cijfers op de startpagina openen de bijbehorende dashboardselectie. De kwartierstaat toont de bezetting per generatie en over de gekozen diepte.
+
+- Nieuwe startpagina met stamboomnaam, beheerder, gebeurtenissen op deze kalenderdag en cijfers uit de export.
+
+- De interactieve waaier biedt een halve en hele cirkel, drie tot vijf generaties en doorklikken op een voorouder als nieuw middelpunt.
+- Het tabblad Kwartierstaat biedt vier vaste keuzes: Waaier, Tekst, Kwartierblad en Geo. Bekijk maximaal vier generaties met kwartiernummers, namen, geboorteplaats en de bekende geboorte- en overlijdensdatums. Bij elk ouderpaar kan ook de huwelijksdatum en -plaats staan.
+- Het dashboard verdeelt elke geboorteperiode in man, vrouw en onbekend. Klik op een staaf voor de aantallen en bijbehorende personen. Eerdere exports zonder geslachtsveld tellen mee als onbekend.
+
 ## 1.1 proef 1
 
 - De maker kiest het openingsscherm bij export. Bezoekers kunnen hun eigen vertrekpunt kiezen en vanaf een volgende persoonskaart de verbinding terugzoeken.

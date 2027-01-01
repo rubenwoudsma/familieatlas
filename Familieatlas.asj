@@ -1,5 +1,5 @@
 _METAPRIVATE("priv", "2")
-_USES(atlas_openingsscherm)
+_USES(atlas_openingsscherm,";;;;")
 _FUNCBEGI(ATLASRELATIE):.
 _RELATYPE("Huwelijk;Geregistreerd partnerschap;Samenwonen;Relatie;Geen partnerrelatie;Relatievorm onbekend"):.
 _FUNCEND
@@ -13,18 +13,27 @@ _SETSORT(AtlasPersonen, _SURN, _NAMEFIRS)
 _DIALDEF(AtlasOpening, _DIALRADIO, "Familieatlas", "Waar begint de bezoeker?", 380)
 _VARDEF(AtlasVorigeKeuze)
 _AtlasLaadStartkeuze
-[?_VAROUT(AtlasVorigeKeuze) == 2?]?_BEGI
+[?_VAROUT(AtlasVorigeKeuze) == 1?]?_BEGI
+  _DIALADD(AtlasOpening, "In het namenregister", 1)
+_ELSE
   _DIALADD(AtlasOpening, "In het namenregister", 0)
+_END
+[?_VAROUT(AtlasVorigeKeuze) == 2?]?_BEGI
   _DIALADD(AtlasOpening, "Op de kaart van de geselecteerde persoon", 1)
 _ELSE
-  _DIALADD(AtlasOpening, "In het namenregister", 1)
   _DIALADD(AtlasOpening, "Op de kaart van de geselecteerde persoon", 0)
+_END
+[?_VAROUT(AtlasVorigeKeuze) == 3?]?_BEGI
+  _DIALADD(AtlasOpening, "Op de startpagina van de stamboom", 1)
+_ELSE
+  _DIALADD(AtlasOpening, "Op de startpagina van de stamboom", 0)
 _END
 _VARDEF(AtlasKeuze)
 _VARIN(AtlasKeuze, 1)
 [?_DIALEXP(AtlasOpening) == 2?]?_BEGI _VARIN(AtlasKeuze, 2) _END
+[?_DIALEXP(AtlasOpening) == 3?]?_BEGI _VARIN(AtlasKeuze, 3) _END
 _SETDEF(AtlasStart)
-[?_VAROUT(AtlasKeuze) == 2?]?_BEGI
+[?_VAROUT(AtlasKeuze) ! 1?]?_BEGI
   _SETORDE(AtlasPersonen)?_BEGI _SETADD(AtlasStart, [:p[:_CODEINTE:]:]) _END
 _END
 _SETAMOU(AtlasPersonen) personen geselecteerd. Vormgeving en navigatie kopieren.
@@ -32,6 +41,17 @@ _FILECOPY("atlas.css","atlas.css")
 _FILECOPY("atlas.js","atlas.js")
 Het namenregister en de familiegegevens worden geschreven.
 _PROGRESS([:_SETAMOU(AtlasPersonen)|[&1&]:])
+:. Alleen de startmodus wordt lokaal bewaard. De persoonscode hoort bij deze export.
+[?_VAROUT(AtlasKeuze) ! _VAROUT(AtlasVorigeKeuze)?]?_BEGI
+  _FILEMODE("txt", "overwrite")
+  _FILENAME("familieatlas-startkeuze.tmp")
+  _WRITBEGI
+[&_&]FUNCBEGI([&_&]AtlasLaadStartkeuze)
+[&_&]VARIN(AtlasVorigeKeuze, _VAROUT(AtlasKeuze))
+[&_&]FUNCEND
+  _WRITEND
+  _FILECOPYBACK("familieatlas-startkeuze.tmp", "atlas_openingsscherm.asjl")
+_END
 _FILEMODE("html", "overwrite")
 _FILENAME("Familieatlas.html")
 _WRITBEGI
@@ -49,8 +69,9 @@ _WRITBEGI
       <strong>Familieatlas</strong>
       <a href="#register">Namenregister</a>
     </header>
-    <main id="atlas" data-start="_SETEXP(AtlasStart,1,_SETSTRI)"></main>
+    <main id="atlas" data-opening="_VAROUT(AtlasKeuze)" data-start="_SETEXP(AtlasStart,1,_SETSTRI)"></main>
     <div id="bibliotheek">
+      <div hidden><span class="tree-title">_DBASNAME</span> <span class="tree-owner">_USERNAME</span></div>
       <h1 id="register">Namenregister</h1>
       <ul>
         _SETBEGI(AtlasPersonen)
@@ -58,7 +79,7 @@ _WRITBEGI
         _SETEND
       </ul>
       _SETBEGI(AtlasPersonen)
-        <div class="record" id="p[:_CODEINTE:]">
+        <div class="record" data-sex='_SEX("M;V;O")' id="p[:_CODEINTE:]">
           <h2 class="name">ATLASNAAM</h2>
           <span class="surname">_SURN</span>
           _PREFPHOT?_BEGI
@@ -384,7 +405,7 @@ _WRITBEGI
       _SETEND
     </div>
     <footer>
-      Familieatlas 1.1 proef 1 &middot; Samengesteld met Aldfaer
+      Familieatlas 1.2 &middot; Samengesteld met Aldfaer
       _USERMAIL?_BEGI
         <div class="publisher">Contact _USERNAME?_BEGI met _USERNAME _END &middot; <a id="beheerder-mail" href="mailto:_USERMAIL">_USERMAIL</a></div>
       _END
@@ -393,16 +414,4 @@ _WRITBEGI
   </body>
 </html>
 _WRITEND
-:. Alleen de startmodus wordt lokaal bewaard. De persoonscode hoort bij deze export.
-[?_VAROUT(AtlasKeuze) ! _VAROUT(AtlasVorigeKeuze)?]?_BEGI
-  _METAPATH([:_SJABPATH:])
-  _FILEMODE("txt", "overwrite")
-  _FILENAME("atlas_openingsscherm.asjl")
-  _WRITBEGI
-[&_&]FUNCBEGI([&_&]AtlasLaadStartkeuze)
-[&_&]VARIN(AtlasVorigeKeuze, _VAROUT(AtlasKeuze))
-[&_&]FUNCEND
-  _WRITEND
-  _METAPATH([:_FILEPATH:], "g")
-_END
 Familieatlas.html is gereed.
